@@ -1,0 +1,62 @@
+[
+  {
+    "id": "78aa7aca-c840-5420-955e-6a2b1e0e9f48",
+    "projectId": "71ef4af3-8af2-5d7c-b386-9a177e90eab7",
+    "inspectingOfficerRef": "ee-actor-vns-1",
+    "officerDesignation": "EXECUTIVE_ENGINEER",
+    "inspectionDate": "2024-11-30",
+    "observedPhysicalStage": "SUPERSTRUCTURE",
+    "measurementVerificationStatus": "VERIFIED",
+    "inspectionRemarks": "Physical verification at site completed. Stage observed: SUPERSTRUCTURE.",
+    "disposition": "SATISFACTORY",
+    "isSynthetic": true
+  },
+  {
+    "id": "45634cf0-ef8b-5ba0-9635-7e7959f095de",
+    "projectId": "ef4e6534-d4e7-52ca-9b73-b48460b46a1c",
+    "inspectingOfficerRef": "ee-actor-vns-2",
+    "officerDesignation": "EXECUTIVE_ENGINEER",
+    "inspectionDate": "2024-10-15",
+    "observedPhysicalStage": "FOUNDATION",
+    "measurementVerificationStatus": "VERIFIED",
+    "inspectionRemarks": "Physical verification at site completed. Stage observed: FOUNDATION.",
+    "disposition": "SATISFACTORY",
+    "isSynthetic": true
+  },
+  {
+    "id": "2fcdd8c9-3e8b-557e-a48c-b46d294d8a53",
+    "projectId": "7de531a4-53c2-5ab9-9835-62edb092aaa2",
+    "inspectingOfficerRef": "ee-actor-vns-3",
+    "officerDesignation": "EXECUTIVE_ENGINEER",
+    "inspectionDate": "2024-09-30",
+    "observedPhysicalStage": "FINISHING",
+    "measurementVerificationStatus": "VERIFIED",
+    "inspectionRemarks": "Physical verification at site completed. Stage observed: FINISHING.",
+    "disposition": "SATISFACTORY",
+    "isSynthetic": true
+  },
+  {
+    "id": "631f2539-e515-564d-aec7-7213714a7de0",
+    "projectId": "f946fb02-8a94-5c76-98a3-1f99f0a783ad",
+    "inspectingOfficerRef": "ee-actor-vns-4",
+    "officerDesignation": "EXECUTIVE_ENGINEER",
+    "inspectionDate": "2024-12-15",
+    "observedPhysicalStage": "FOUNDATION",
+    "measurementVerificationStatus": "VERIFIED",
+    "inspectionRemarks": "Physical verification at site completed. Stage observed: FOUNDATION.",
+    "disposition": "SATISFACTORY",
+    "isSynthetic": true
+  },
+  {
+    "id": "faa9b893-2d65-5bdf-9d15-66874e1989d9",
+    "projectId": "2793a686-af90-5e53-a071-3727056b0e4c",
+    "inspectingOfficerRef": "ee-actor-vns-5",
+    "officerDesignation": "EXECUTIVE_ENGINEER",
+    "inspectionDate": "2024-08-31",
+    "observedPhysicalStage": "COMPLETED",
+    "measurementVerificationStatus": "VERIFIED",
+    "inspectionRemarks": "Physical verification at site completed. Stage observed: COMPLETED.",
+    "disposition": "SATISFACTORY",
+    "isSynthetic": true
+  }
+]

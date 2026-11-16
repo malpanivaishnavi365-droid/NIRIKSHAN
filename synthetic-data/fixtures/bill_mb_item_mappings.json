@@ -1,0 +1,52 @@
+[
+  {
+    "id": "4e60ab37-8439-5cd9-a737-8c60f1870cf3",
+    "billId": "818efd05-4658-5f87-a1d1-9aa7f04cbfbe",
+    "billItemId": "34e00879-0c3e-5a47-9cda-5f3124827e34",
+    "mbEntryId": "27b59888-023e-5480-b951-fbccc94d1424",
+    "contributingQuantity": 320.5,
+    "contributingAmount": 1858900.0,
+    "reconciliationNotes": "Fully reconciled against MB Folio Page-14 by AE verification.",
+    "isSynthetic": true
+  },
+  {
+    "id": "f1ce5202-9f94-5653-a52d-7815bbe3a137",
+    "billId": "d7f55b1e-e998-52ac-8bb2-21b30aa78715",
+    "billItemId": "b67f9374-5049-5bd6-8e9c-f53b41764c24",
+    "mbEntryId": "46bede8c-e782-5a0d-a62b-248bb8720d12",
+    "contributingQuantity": 12.0,
+    "contributingAmount": 540000.0,
+    "reconciliationNotes": "Fully reconciled against MB Folio Page-24 by AE verification.",
+    "isSynthetic": true
+  },
+  {
+    "id": "8306a5d0-e9fb-522e-b2dd-05654cd3879b",
+    "billId": "27867c2a-a2d2-599f-8bc1-aa6eba026fe3",
+    "billItemId": "633f4f75-aed0-582a-9300-debf7eaa6fd9",
+    "mbEntryId": "6fab8562-76a1-51bc-ab63-9f71f2539732",
+    "contributingQuantity": 185.0,
+    "contributingAmount": 906500.0,
+    "reconciliationNotes": "Fully reconciled against MB Folio Page-34 by AE verification.",
+    "isSynthetic": true
+  },
+  {
+    "id": "7606517d-77f3-5575-8319-5e03d142e6cb",
+    "billId": "3b1a53f8-2d8b-59eb-ac95-78b19374f6ea",
+    "billItemId": "36532251-9d33-5ad8-ac5c-20c074fd0c45",
+    "mbEntryId": "4b10ce34-bc62-5f08-b677-9eca3cab29f7",
+    "contributingQuantity": 120.0,
+    "contributingAmount": 384000.0,
+    "reconciliationNotes": "Fully reconciled against MB Folio Page-44 by AE verification.",
+    "isSynthetic": true
+  },
+  {
+    "id": "fb16362f-0f4a-5aac-8dc3-77e581eebc7c",
+    "billId": "66f99f8c-9164-53f0-80ad-5449b49cf536",
+    "billItemId": "908e415d-08d4-5428-83ad-35f4cff3bda5",
+    "mbEntryId": "ef381509-fa1a-53d6-b3c2-98872190ebc9",
+    "contributingQuantity": 95.0,
+    "contributingAmount": 646000.0,
+    "reconciliationNotes": "Fully reconciled against MB Folio Page-54 by AE verification.",
+    "isSynthetic": true
+  }
+]

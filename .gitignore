@@ -1,0 +1,106 @@
+# ==============================================================================
+# NIRIKSHAN .gitignore - Confidentiality, Build & Runtime Isolation
+# ==============================================================================
+
+# Credentials, Secrets & Environment Files
+*.env
+*.env.*
+*.pem
+*.key
+*.p12
+*.jks
+*.crt
+secrets/
+credentials/
+secrets.*
+credentials.*
+
+# Python Virtual Environments, Bytecode & Caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Java / Maven Build Artifacts & Caches
+backend/target/
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+*.zip
+*.tar.gz
+*.rar
+hs_err_pid*
+replay_pid*
+
+# Node / Frontend Build Outputs & Dependencies
+frontend/node_modules/
+node_modules/
+frontend/dist/
+frontend/build/
+.npm
+.yarn/
+*.tsbuildinfo
+
+# Local Database Volumes, State & SQL Dumps
+docker/data/
+docker/volumes/
+docker/postgres-data/
+*.dump
+*.sql.gz
+*.db
+*.sqlite
+*.sqlite3
+
+# Evidence Vault & Local Document Storage
+evidence_vault/
+/var/nirikshan/evidence/
+uploads/
+temp_storage/
+
+# IDE, Editor & OS System Artifacts
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+.project
+.classpath
+.settings/
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+*.log
+logs/

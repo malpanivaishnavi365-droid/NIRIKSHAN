@@ -1,0 +1,57 @@
+[
+  {
+    "id": "0c00a513-f1fc-59ea-9319-c424d45b42d2",
+    "projectId": "71ef4af3-8af2-5d7c-b386-9a177e90eab7",
+    "evidenceRecordId": "79b4234c-b42c-59c2-ab12-84a35045b4ba",
+    "mbNumber": "MB-VNS-2024-01",
+    "dateOfIssue": "2024-05-15",
+    "custodianJeRef": "je-actor-101",
+    "supervisingAeRef": "ae-actor-102",
+    "status": "IN_USE",
+    "isSynthetic": true
+  },
+  {
+    "id": "78ab11f8-04cf-5eab-943c-9d0378a69cc4",
+    "projectId": "ef4e6534-d4e7-52ca-9b73-b48460b46a1c",
+    "evidenceRecordId": "710bbc4e-ed04-57d9-aafa-2d7565bd0b78",
+    "mbNumber": "MB-VNS-2024-02",
+    "dateOfIssue": "2024-05-15",
+    "custodianJeRef": "je-actor-201",
+    "supervisingAeRef": "ae-actor-202",
+    "status": "IN_USE",
+    "isSynthetic": true
+  },
+  {
+    "id": "dc762547-043a-58d7-9618-c17927e83c67",
+    "projectId": "7de531a4-53c2-5ab9-9835-62edb092aaa2",
+    "evidenceRecordId": "591f08be-5ccd-563c-84dd-36d52bb20ca5",
+    "mbNumber": "MB-VNS-2024-03",
+    "dateOfIssue": "2024-05-15",
+    "custodianJeRef": "je-actor-301",
+    "supervisingAeRef": "ae-actor-302",
+    "status": "IN_USE",
+    "isSynthetic": true
+  },
+  {
+    "id": "9787ac71-98e0-5020-a7bd-9cf8a14793fd",
+    "projectId": "f946fb02-8a94-5c76-98a3-1f99f0a783ad",
+    "evidenceRecordId": "17af3aa9-30d6-5a8c-b257-54a47077b723",
+    "mbNumber": "MB-VNS-2024-04",
+    "dateOfIssue": "2024-05-15",
+    "custodianJeRef": "je-actor-401",
+    "supervisingAeRef": "ae-actor-402",
+    "status": "IN_USE",
+    "isSynthetic": true
+  },
+  {
+    "id": "76e663d7-69fc-56e4-aaaa-a856b06588cf",
+    "projectId": "2793a686-af90-5e53-a071-3727056b0e4c",
+    "evidenceRecordId": "0b6cbd73-dcf7-5a59-b4d0-9af2735ca524",
+    "mbNumber": "MB-VNS-2024-05",
+    "dateOfIssue": "2024-05-15",
+    "custodianJeRef": "je-actor-501",
+    "supervisingAeRef": "ae-actor-502",
+    "status": "IN_USE",
+    "isSynthetic": true
+  }
+]

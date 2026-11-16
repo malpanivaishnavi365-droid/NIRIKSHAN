@@ -1,0 +1,187 @@
+[
+  {
+    "id": "71ef4af3-8af2-5d7c-b386-9a177e90eab7",
+    "workCode": "MPLADS-2024-VNS-001",
+    "title": "Construction of CC Road and side drain from Main Chowk to Panchayat Bhavan in Village Baragaon",
+    "description": "500-meter concrete road with M20 nominal mix and RCC box drain in village Baragaon, Varanasi.",
+    "workCategory": "ROADS",
+    "constituencyId": "9bca073a-dc83-5ecb-ac5a-55f29a85a500",
+    "mpId": "c4fa525b-b16e-5bd2-aa12-3865dc7889ee",
+    "districtAuthorityId": "e5856b8c-38d8-5e15-af73-c2742e4062cc",
+    "implementingAgencyId": "96adbe39-f43a-55a8-850f-384994f6bf43",
+    "contractorId": "78a898c0-ce06-51ba-a5ad-fcabaa81b985",
+    "location": {
+      "latitude": 25.4851,
+      "longitude": 82.8122,
+      "locationPrecision": "EXACT_GPS",
+      "villageTown": "Baragaon",
+      "blockTehsil": "Pindra",
+      "district": "Varanasi",
+      "state": "Uttar Pradesh"
+    },
+    "financials": {
+      "estimatedCost": 1500000.0,
+      "sanctionedAmount": 1500000.0,
+      "cumulativeExpenditure": 1200000.0
+    },
+    "dates": {
+      "recommendedDate": "2024-02-10",
+      "sanctionDate": "2024-04-15",
+      "workOrderDate": "2024-05-01",
+      "stipulatedCompletionDate": "2024-11-30",
+      "actualCompletionDate": null
+    },
+    "reportedPhysicalProgressPct": 80.0,
+    "status": "IN_PROGRESS",
+    "isSynthetic": true,
+    "provenance": "NIRIKSHAN_SYNTHETIC_GENERATOR_V1"
+  },
+  {
+    "id": "ef4e6534-d4e7-52ca-9b73-b48460b46a1c",
+    "workCode": "MPLADS-2024-VNS-002",
+    "title": "Installation of Solar High-Mast Street Lighting System at Public Crossings in Village Cholapur",
+    "description": "Supply, installation, and commissioning of 12-meter octagonal high-mast solar lighting system with battery backup.",
+    "workCategory": "COMMUNITY_INFRASTRUCTURE",
+    "constituencyId": "9bca073a-dc83-5ecb-ac5a-55f29a85a500",
+    "mpId": "c4fa525b-b16e-5bd2-aa12-3865dc7889ee",
+    "districtAuthorityId": "e5856b8c-38d8-5e15-af73-c2742e4062cc",
+    "implementingAgencyId": "96adbe39-f43a-55a8-850f-384994f6bf43",
+    "contractorId": "9dbeccaa-2a62-570a-9c0e-b0ef1b1624ef",
+    "location": {
+      "latitude": 25.4389,
+      "longitude": 83.0512,
+      "locationPrecision": "EXACT_GPS",
+      "villageTown": "Cholapur",
+      "blockTehsil": "Cholapur",
+      "district": "Varanasi",
+      "state": "Uttar Pradesh"
+    },
+    "financials": {
+      "estimatedCost": 950000.0,
+      "sanctionedAmount": 950000.0,
+      "cumulativeExpenditure": 475000.0
+    },
+    "dates": {
+      "recommendedDate": "2024-02-10",
+      "sanctionDate": "2024-05-10",
+      "workOrderDate": "2024-05-01",
+      "stipulatedCompletionDate": "2024-10-15",
+      "actualCompletionDate": null
+    },
+    "reportedPhysicalProgressPct": 50.0,
+    "status": "IN_PROGRESS",
+    "isSynthetic": true,
+    "provenance": "NIRIKSHAN_SYNTHETIC_GENERATOR_V1"
+  },
+  {
+    "id": "7de531a4-53c2-5ab9-9835-62edb092aaa2",
+    "workCode": "MPLADS-2024-VNS-003",
+    "title": "Construction of Additional Community Hall & Library at Gram Panchayat Harhua",
+    "description": "Multi-purpose community center with reading room, tiled flooring, electrification, and dual sanitation units.",
+    "workCategory": "COMMUNITY_BUILDINGS",
+    "constituencyId": "9bca073a-dc83-5ecb-ac5a-55f29a85a500",
+    "mpId": "c4fa525b-b16e-5bd2-aa12-3865dc7889ee",
+    "districtAuthorityId": "e5856b8c-38d8-5e15-af73-c2742e4062cc",
+    "implementingAgencyId": "96adbe39-f43a-55a8-850f-384994f6bf43",
+    "contractorId": "6efc7238-2b0d-5e2b-82c0-687660c46d90",
+    "location": {
+      "latitude": 25.3812,
+      "longitude": 82.9145,
+      "locationPrecision": "EXACT_GPS",
+      "villageTown": "Harhua",
+      "blockTehsil": "Harhua",
+      "district": "Varanasi",
+      "state": "Uttar Pradesh"
+    },
+    "financials": {
+      "estimatedCost": 2200000.0,
+      "sanctionedAmount": 2200000.0,
+      "cumulativeExpenditure": 1980000.0
+    },
+    "dates": {
+      "recommendedDate": "2024-02-10",
+      "sanctionDate": "2024-03-01",
+      "workOrderDate": "2024-05-01",
+      "stipulatedCompletionDate": "2024-09-30",
+      "actualCompletionDate": null
+    },
+    "reportedPhysicalProgressPct": 90.0,
+    "status": "IN_PROGRESS",
+    "isSynthetic": true,
+    "provenance": "NIRIKSHAN_SYNTHETIC_GENERATOR_V1"
+  },
+  {
+    "id": "f946fb02-8a94-5c76-98a3-1f99f0a783ad",
+    "workCode": "MPLADS-2024-VNS-004",
+    "title": "Establishment of Deep Tube Well and Solar Piped Drinking Water Supply Unit in Village Rohania",
+    "description": "Drilling of 150mm diameter deep tube well, installation of submersible pump, 5000L staging tank, and distribution pipeline.",
+    "workCategory": "DRINKING_WATER",
+    "constituencyId": "9bca073a-dc83-5ecb-ac5a-55f29a85a500",
+    "mpId": "c4fa525b-b16e-5bd2-aa12-3865dc7889ee",
+    "districtAuthorityId": "e5856b8c-38d8-5e15-af73-c2742e4062cc",
+    "implementingAgencyId": "96adbe39-f43a-55a8-850f-384994f6bf43",
+    "contractorId": "2d8cb40e-e2ef-52af-9045-bc8d717338c6",
+    "location": {
+      "latitude": 25.2678,
+      "longitude": 82.9034,
+      "locationPrecision": "EXACT_GPS",
+      "villageTown": "Rohania",
+      "blockTehsil": "Kashi Vidyapeeth",
+      "district": "Varanasi",
+      "state": "Uttar Pradesh"
+    },
+    "financials": {
+      "estimatedCost": 1350000.0,
+      "sanctionedAmount": 1350000.0,
+      "cumulativeExpenditure": 675000.0
+    },
+    "dates": {
+      "recommendedDate": "2024-02-10",
+      "sanctionDate": "2024-06-01",
+      "workOrderDate": "2024-05-01",
+      "stipulatedCompletionDate": "2024-12-15",
+      "actualCompletionDate": null
+    },
+    "reportedPhysicalProgressPct": 50.0,
+    "status": "IN_PROGRESS",
+    "isSynthetic": true,
+    "provenance": "NIRIKSHAN_SYNTHETIC_GENERATOR_V1"
+  },
+  {
+    "id": "2793a686-af90-5e53-a071-3727056b0e4c",
+    "workCode": "MPLADS-2024-VNS-005",
+    "title": "Construction of 2 Additional Classrooms and Toilet Block at Primary School, Village Sewapuri",
+    "description": "RCC framed school building block with ramp, green board, electrification, and child-friendly sanitation facilities.",
+    "workCategory": "EDUCATION",
+    "constituencyId": "9bca073a-dc83-5ecb-ac5a-55f29a85a500",
+    "mpId": "c4fa525b-b16e-5bd2-aa12-3865dc7889ee",
+    "districtAuthorityId": "e5856b8c-38d8-5e15-af73-c2742e4062cc",
+    "implementingAgencyId": "96adbe39-f43a-55a8-850f-384994f6bf43",
+    "contractorId": "e8c1e019-d053-5776-b3cd-27c0ea6eae81",
+    "location": {
+      "latitude": 25.3214,
+      "longitude": 82.7845,
+      "locationPrecision": "EXACT_GPS",
+      "villageTown": "Sewapuri",
+      "blockTehsil": "Sewapuri",
+      "district": "Varanasi",
+      "state": "Uttar Pradesh"
+    },
+    "financials": {
+      "estimatedCost": 1800000.0,
+      "sanctionedAmount": 1800000.0,
+      "cumulativeExpenditure": 1800000.0
+    },
+    "dates": {
+      "recommendedDate": "2024-02-10",
+      "sanctionDate": "2024-01-15",
+      "workOrderDate": "2024-05-01",
+      "stipulatedCompletionDate": "2024-08-31",
+      "actualCompletionDate": "2024-08-31"
+    },
+    "reportedPhysicalProgressPct": 100.0,
+    "status": "COMPLETED",
+    "isSynthetic": true,
+    "provenance": "NIRIKSHAN_SYNTHETIC_GENERATOR_V1"
+  }
+]

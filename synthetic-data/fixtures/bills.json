@@ -1,0 +1,127 @@
+[
+  {
+    "id": "818efd05-4658-5f87-a1d1-9aa7f04cbfbe",
+    "projectId": "71ef4af3-8af2-5d7c-b386-9a177e90eab7",
+    "evidenceRecordId": "13954c8d-df5f-5fc4-b21e-d292937c77d6",
+    "billNumber": "BILL-MPLADS-2024-01",
+    "billType": "RUNNING_ACCOUNT",
+    "claimedAmount": 450000.0,
+    "passedAmount": 450000.0,
+    "claimedMilestonePct": 80.0,
+    "submissionDate": "2024-11-30",
+    "approvalDate": "2024-11-30",
+    "status": "PASSED",
+    "items": [
+      {
+        "id": "34e00879-0c3e-5a47-9cda-5f3124827e34",
+        "billId": "818efd05-4658-5f87-a1d1-9aa7f04cbfbe",
+        "itemSequence": 1,
+        "description": "Cement Concrete 1:2:4 M20 grade nominal mix road pavement",
+        "claimedQuantity": 320.5,
+        "rate": 5800.0,
+        "claimedAmount": 1858900.0
+      }
+    ],
+    "isSynthetic": true
+  },
+  {
+    "id": "d7f55b1e-e998-52ac-8bb2-21b30aa78715",
+    "projectId": "ef4e6534-d4e7-52ca-9b73-b48460b46a1c",
+    "evidenceRecordId": "695b2d9a-f693-5176-a62b-03ef426a8a5c",
+    "billNumber": "BILL-MPLADS-2024-02",
+    "billType": "RUNNING_ACCOUNT",
+    "claimedAmount": 475000.0,
+    "passedAmount": 475000.0,
+    "claimedMilestonePct": 50.0,
+    "submissionDate": "2024-10-15",
+    "approvalDate": "2024-10-15",
+    "status": "PASSED",
+    "items": [
+      {
+        "id": "b67f9374-5049-5bd6-8e9c-f53b41764c24",
+        "billId": "d7f55b1e-e998-52ac-8bb2-21b30aa78715",
+        "itemSequence": 1,
+        "description": "High mast solar LED lighting tower complete with luminaire",
+        "claimedQuantity": 12.0,
+        "rate": 45000.0,
+        "claimedAmount": 540000.0
+      }
+    ],
+    "isSynthetic": true
+  },
+  {
+    "id": "27867c2a-a2d2-599f-8bc1-aa6eba026fe3",
+    "projectId": "7de531a4-53c2-5ab9-9835-62edb092aaa2",
+    "evidenceRecordId": "6857dde4-71b7-5ff4-9c7c-42f475d72660",
+    "billNumber": "BILL-MPLADS-2024-03",
+    "billType": "RUNNING_ACCOUNT",
+    "claimedAmount": 660000.0,
+    "passedAmount": 660000.0,
+    "claimedMilestonePct": 90.0,
+    "submissionDate": "2024-09-30",
+    "approvalDate": "2024-09-30",
+    "status": "PASSED",
+    "items": [
+      {
+        "id": "633f4f75-aed0-582a-9300-debf7eaa6fd9",
+        "billId": "27867c2a-a2d2-599f-8bc1-aa6eba026fe3",
+        "itemSequence": 1,
+        "description": "First class fly-ash brick masonry in cement mortar 1:6",
+        "claimedQuantity": 185.0,
+        "rate": 4900.0,
+        "claimedAmount": 906500.0
+      }
+    ],
+    "isSynthetic": true
+  },
+  {
+    "id": "3b1a53f8-2d8b-59eb-ac95-78b19374f6ea",
+    "projectId": "f946fb02-8a94-5c76-98a3-1f99f0a783ad",
+    "evidenceRecordId": "fb7a9154-cb45-54e6-9273-b5ffb81e9a54",
+    "billNumber": "BILL-MPLADS-2024-04",
+    "billType": "RUNNING_ACCOUNT",
+    "claimedAmount": 675000.0,
+    "passedAmount": 675000.0,
+    "claimedMilestonePct": 50.0,
+    "submissionDate": "2024-12-15",
+    "approvalDate": "2024-12-15",
+    "status": "PASSED",
+    "items": [
+      {
+        "id": "36532251-9d33-5ad8-ac5c-20c074fd0c45",
+        "billId": "3b1a53f8-2d8b-59eb-ac95-78b19374f6ea",
+        "itemSequence": 1,
+        "description": "Drilling bore hole 150mm dia by DTH rig in rocky strata",
+        "claimedQuantity": 120.0,
+        "rate": 3200.0,
+        "claimedAmount": 384000.0
+      }
+    ],
+    "isSynthetic": true
+  },
+  {
+    "id": "66f99f8c-9164-53f0-80ad-5449b49cf536",
+    "projectId": "2793a686-af90-5e53-a071-3727056b0e4c",
+    "evidenceRecordId": "caf567df-2747-5909-9141-f3582d8a10ef",
+    "billNumber": "BILL-MPLADS-2024-05",
+    "billType": "FINAL_BILL",
+    "claimedAmount": 540000.0,
+    "passedAmount": 540000.0,
+    "claimedMilestonePct": 100.0,
+    "submissionDate": "2024-08-31",
+    "approvalDate": "2024-08-31",
+    "status": "PASSED",
+    "items": [
+      {
+        "id": "908e415d-08d4-5428-83ad-35f4cff3bda5",
+        "billId": "66f99f8c-9164-53f0-80ad-5449b49cf536",
+        "itemSequence": 1,
+        "description": "Reinforced cement concrete 1:1.5:3 in suspended floors and roofs",
+        "claimedQuantity": 95.0,
+        "rate": 6800.0,
+        "claimedAmount": 646000.0
+      }
+    ],
+    "isSynthetic": true
+  }
+]
