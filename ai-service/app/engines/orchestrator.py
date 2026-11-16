@@ -111,10 +111,10 @@ def compute_verification_priority_score(
 
 def run_assessment(request: ProjectAssessmentRequest) -> ProjectAssessmentResponse:
     """Orchestrates Phase 1 assessment using the 5 stub verification engines."""
-    # Execute individual engines (Engine 1 implemented; Engines 2-5 stubs)
+    # Execute individual engines (Engines 1 & 2 implemented; Engines 3-5 stubs)
     cost_res = evaluate_cost_anomaly(request.costAnalysisItems, request.projectMaster, request.financials)
     dup_res = evaluate_duplicate_risk(request.projectMaster, request.duplicateCandidateProjects)
-    delay_res = evaluate_delay_risk(request.timeline, request.reportedContractorRecord)
+    delay_res = evaluate_delay_risk(request.timeline, request.reportedContractorRecord, request.financials)
     progress_res = evaluate_progress_spend_divergence(request.financials, request.costAnalysisItems)
     visual_res = evaluate_visual_evidence(request.photoEvidence)
 
@@ -214,6 +214,31 @@ def run_assessment(request: ProjectAssessmentRequest) -> ProjectAssessmentRespon
             SuggestedFieldCheckpoint(
                 checkpoint="Verify physical execution stage and measurement book folios against claimed bill.",
                 targetEvidenceRef=cost_res.supportingEvidenceRefs[0] if cost_res.supportingEvidenceRefs else None,
+            )
+        )
+
+    # Delay risk driver and checkpoint
+    if delay_res.status == "EVALUATED" and delay_res.score is not None:
+        if getattr(delay_res, "findingCategory", None) in ("CRITICAL_DELAY_OVERDUE", "SCHEDULE_SLIPPAGE_RISK") or delay_res.score >= 40.0:
+            is_overdue = getattr(delay_res, "findingCategory", None) == "CRITICAL_DELAY_OVERDUE"
+            factor_title = "Project Overdue Beyond Stipulated Date" if is_overdue else "Schedule Slippage / Milestone Lag"
+            primary_drivers.append(
+                PrimaryRiskDriver(
+                    factor=factor_title,
+                    impact=f"+{round(delay_res.score * settings.WEIGHT_DELAY_PREDICTION, 1)} pts",
+                    description=getattr(delay_res, "explanation", None) or "Schedule analysis indicates critical milestone lag or overdue project status.",
+                    supportingEvidenceRefs=delay_res.supportingEvidenceRefs,
+                    supportingProjectRefs=[],
+                    supportingRecordRefs=delay_res.supportingRecordRefs,
+                )
+            )
+
+    delay_rec = getattr(delay_res, "humanVerificationRecommendation", None)
+    if delay_rec and delay_rec not in [c.checkpoint for c in checkpoints]:
+        checkpoints.append(
+            SuggestedFieldCheckpoint(
+                checkpoint=delay_rec,
+                targetEvidenceRef=delay_res.supportingEvidenceRefs[0] if delay_res.supportingEvidenceRefs else None,
             )
         )
 

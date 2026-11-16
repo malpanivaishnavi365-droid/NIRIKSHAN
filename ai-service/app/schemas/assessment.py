@@ -176,6 +176,29 @@ class CostAnomalyEngineResult(EngineResult):
     findings: List[CostFinding] = Field(default_factory=list)
 
 
+class DelayFinding(BaseModel):
+    category: str  # ON_SCHEDULE, MODERATE_SCHEDULE_RISK, SCHEDULE_SLIPPAGE_RISK, CRITICAL_DELAY_OVERDUE, INSUFFICIENT_SCHEDULE_DATA, INVALID_DATE_SEQUENCE
+    explanation: str
+    daysElapsed: Optional[int] = None
+    totalAllocatedDays: Optional[int] = None
+    scheduleProgressRatio: Optional[float] = None
+    observedMilestonePct: Optional[float] = None
+    slippageDaysEstimate: Optional[float] = None
+    contractorActiveWorkload: Optional[int] = None
+    contractorPastDelayAvgDays: Optional[float] = None
+    verificationRecommendation: str = ""
+
+
+class DelayPredictionEngineResult(EngineResult):
+    engineName: str = "Delay Prediction Engine"
+    findingCategory: Optional[str] = None
+    explanation: Optional[str] = None
+    observedValues: Optional[Dict[str, Any]] = None
+    comparisonBasis: Optional[str] = None
+    humanVerificationRecommendation: Optional[str] = None
+    findings: List[DelayFinding] = Field(default_factory=list)
+
+
 class VisualEvidenceEngineResult(EngineResult):
     trackAMetadataConsistencyScore: Optional[float] = None
     trackBStageClassificationScore: Optional[float] = None
@@ -184,7 +207,7 @@ class VisualEvidenceEngineResult(EngineResult):
 class EngineResultsCollection(BaseModel):
     costAnomaly: Union[CostAnomalyEngineResult, EngineResult]
     duplicateRisk: EngineResult
-    delayRisk: EngineResult
+    delayRisk: Union[DelayPredictionEngineResult, EngineResult]
     progressSpendDivergence: EngineResult
     visualEvidence: VisualEvidenceEngineResult
 
