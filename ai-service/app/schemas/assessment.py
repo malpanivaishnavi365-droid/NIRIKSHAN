@@ -1,0 +1,222 @@
+from datetime import datetime, date
+from typing import Any, Dict, List, Optional, Union
+from uuid import UUID
+from pydantic import BaseModel, Field
+
+
+# ---------------------------------------------------------------------------
+# Request Models (Spring Boot -> FastAPI)
+# ---------------------------------------------------------------------------
+
+class Coordinates(BaseModel):
+    latitude: float
+    longitude: float
+    locationPrecision: str = "APPROXIMATE_VILLAGE"  # EXACT_GPS, APPROXIMATE_VILLAGE, BLOCK_LEVEL, DISTRICT_CENTROID
+
+
+class ProximityThresholds(BaseModel):
+    strictPoint: int = 50
+    clusterBuffer: int = 100
+    neighborhoodBuffer: int = 250
+
+
+class AssessmentContext(BaseModel):
+    projectId: UUID
+    workCode: str
+    triggerType: str = "SCHEDULED_BATCH"  # RUNNING_BILL_SUBMISSION, MANUAL_TRIGGER, SCHEDULED_BATCH
+    modelVersion: str = "1.0.0-synthetic-baseline"
+
+
+class ProjectMasterInput(BaseModel):
+    title: str
+    description: Optional[str] = None
+    workCategory: str
+    district: str
+    state: str
+    coordinates: Optional[Coordinates] = None
+    proximityThresholdsMeters: Optional[ProximityThresholds] = Field(default_factory=ProximityThresholds)
+
+
+class FinancialsInput(BaseModel):
+    sanctionedAmount: float
+    cumulativeExpenditure: float = 0.0
+    latestBillClaimedAmount: float = 0.0
+    claimedMilestonePct: float = 0.0
+
+
+class PeerGroupStatisticsInput(BaseModel):
+    sampleCount: int
+    meanRate: float
+    stdDevRate: float
+    medianRate: float
+    p25Rate: float
+    p75Rate: float
+    ratePeriod: str
+    selectionCriteria: str
+    confidenceLimitation: str
+
+
+class CostAnalysisItemInput(BaseModel):
+    evidenceRef: str
+    sorItemCode: str
+    normalizedDescription: str
+    specificationGrade: Optional[str] = None
+    sorEditionYear: Optional[int] = None
+    quantity: float
+    unitOfMeasure: str
+    claimedRate: float
+    region: str
+    peerGroupStatistics: Optional[PeerGroupStatisticsInput] = None
+
+
+class DuplicateCandidateProjectInput(BaseModel):
+    candidateProjectId: str
+    workCode: str
+    title: str
+    description: Optional[str] = None
+    workCategory: str
+    coordinates: Optional[Coordinates] = None
+    sanctionYear: Optional[int] = None
+    evidenceRefs: List[str] = Field(default_factory=list)
+
+
+class TimelineInput(BaseModel):
+    sanctionDate: Optional[date] = None
+    stipulatedCompletionDate: Optional[date] = None
+    evaluationDate: date = Field(default_factory=date.today)
+    daysElapsed: Optional[int] = None
+    totalAllocatedDays: Optional[int] = None
+
+
+class ReportedContractorRecordInput(BaseModel):
+    contractorRef: str
+    reportedActiveConcurrentProjects: int = 0
+    historicalAverageDelayDays: float = 0.0
+    recordedDefectNotices: int = 0
+
+
+class ExifMetadataInput(BaseModel):
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    captureTimestamp: Optional[datetime] = None
+
+
+class PhotoEvidenceInput(BaseModel):
+    evidenceRef: str
+    claimedStage: str  # PRE_CONSTRUCTION, FOUNDATION, SUPERSTRUCTURE, FINISHING, COMPLETED
+    pHash: Optional[str] = None
+    exif: Optional[ExifMetadataInput] = None
+    secureStreamToken: Optional[str] = None
+
+
+class ProjectAssessmentRequest(BaseModel):
+    assessmentContext: AssessmentContext
+    projectMaster: ProjectMasterInput
+    financials: FinancialsInput
+    costAnalysisItems: List[CostAnalysisItemInput] = Field(default_factory=list)
+    duplicateCandidateProjects: List[DuplicateCandidateProjectInput] = Field(default_factory=list)
+    timeline: Optional[TimelineInput] = None
+    reportedContractorRecord: Optional[ReportedContractorRecordInput] = None
+    photoEvidence: List[PhotoEvidenceInput] = Field(default_factory=list)
+
+
+# ---------------------------------------------------------------------------
+# Response Models (FastAPI -> Spring Boot)
+# ---------------------------------------------------------------------------
+
+class AssessmentSummary(BaseModel):
+    projectId: UUID
+    verificationPriorityScore: Optional[float] = None  # None/null when no engines evaluated
+    priorityLevel: str  # NOT_EVALUATED, LOW, MODERATE, HIGH, CRITICAL
+    dataCompletenessIndex: Optional[float] = None  # 0.0 to 1.0 (null when NOT_ASSESSED)
+    completenessStatus: str  # COMPLETE_EVALUATION, INSUFFICIENT_EVIDENCE_FIELD_VERIFICATION_RECOMMENDED, NOT_ASSESSED
+    evaluatedAt: datetime
+    modelVersion: str
+    disclaimer: str = (
+        "Illustrative synthetic assessment. Verification priority recommendation only; "
+        "not a finding of fraud or guilt."
+    )
+
+
+class EngineResult(BaseModel):
+    status: str  # EVALUATED, UNAVAILABLE, INSUFFICIENT_DATA, FAILED
+    score: Optional[float] = None  # 0.0 - 100.0 (null if not EVALUATED)
+    confidence: Optional[float] = None  # Heuristic confidence
+    confidenceNote: Optional[str] = "Illustrative/heuristic confidence estimate for synthetic testing."
+    limitations: Optional[str] = None
+    supportingEvidenceRefs: List[str] = Field(default_factory=list)
+    supportingProjectRefs: List[str] = Field(default_factory=list)
+    supportingRecordRefs: List[str] = Field(default_factory=list)
+
+
+class CostFinding(BaseModel):
+    evidenceRef: str
+    itemCode: str
+    category: str  # NORMAL_COST_ALIGNMENT, ELEVATED_UNIT_RATE, SUB_BASELINE_UNIT_RATE, COST_EXCEEDS_SANCTION, INSUFFICIENT_PEER_DATA
+    explanation: str
+    observedRate: float
+    cohortMeanRate: Optional[float] = None
+    cohortStdDev: Optional[float] = None
+    zScore: Optional[float] = None
+    deviationPct: Optional[float] = None
+    quantity: float = 0.0
+    unitOfMeasure: str = ""
+    computedAmount: float = 0.0
+    comparisonBasis: str = ""
+    verificationRecommendation: str = ""
+
+
+class CostAnomalyEngineResult(EngineResult):
+    engineName: str = "Cost Anomaly Detection Engine"
+    findingCategory: Optional[str] = None
+    explanation: Optional[str] = None
+    observedValues: Optional[Dict[str, Any]] = None
+    comparisonBasis: Optional[str] = None
+    humanVerificationRecommendation: Optional[str] = None
+    findings: List[CostFinding] = Field(default_factory=list)
+
+
+class VisualEvidenceEngineResult(EngineResult):
+    trackAMetadataConsistencyScore: Optional[float] = None
+    trackBStageClassificationScore: Optional[float] = None
+
+
+class EngineResultsCollection(BaseModel):
+    costAnomaly: Union[CostAnomalyEngineResult, EngineResult]
+    duplicateRisk: EngineResult
+    delayRisk: EngineResult
+    progressSpendDivergence: EngineResult
+    visualEvidence: VisualEvidenceEngineResult
+
+
+class CrossEvidenceTriangulation(BaseModel):
+    isMbExpenditureSynchronized: Optional[bool] = None
+    isVisualStageConsistent: Optional[bool] = None
+    isGeotagWithinTolerance: Optional[bool] = None
+    duplicateSpatialFound: Optional[bool] = None
+
+
+class PrimaryRiskDriver(BaseModel):
+    factor: str
+    impact: str
+    description: str
+    supportingEvidenceRefs: List[str] = Field(default_factory=list)
+    supportingProjectRefs: List[str] = Field(default_factory=list)
+    supportingRecordRefs: List[str] = Field(default_factory=list)
+
+
+class SuggestedFieldCheckpoint(BaseModel):
+    checkpoint: str
+    targetEvidenceRef: Optional[str] = None
+
+
+class ExplainabilityReport(BaseModel):
+    primaryRiskDrivers: List[PrimaryRiskDriver] = Field(default_factory=list)
+    suggestedFieldCheckpoints: List[SuggestedFieldCheckpoint] = Field(default_factory=list)
+
+
+class ProjectAssessmentResponse(BaseModel):
+    assessmentSummary: AssessmentSummary
+    engineResults: EngineResultsCollection
+    crossEvidenceTriangulation: CrossEvidenceTriangulation
+    explainability: ExplainabilityReport
