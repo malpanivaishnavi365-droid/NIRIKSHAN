@@ -111,7 +111,7 @@ def compute_verification_priority_score(
 
 def run_assessment(request: ProjectAssessmentRequest) -> ProjectAssessmentResponse:
     """Orchestrates Phase 1 assessment using the 5 stub verification engines."""
-    # Execute individual engines (Engines 1 & 2 implemented; Engines 3-5 stubs)
+    # Execute individual engines (Engines 1, 2 & 3 implemented; Engines 4-5 stubs)
     cost_res = evaluate_cost_anomaly(request.costAnalysisItems, request.projectMaster, request.financials)
     dup_res = evaluate_duplicate_risk(request.projectMaster, request.duplicateCandidateProjects)
     delay_res = evaluate_delay_risk(request.timeline, request.reportedContractorRecord, request.financials)
@@ -176,9 +176,19 @@ def run_assessment(request: ProjectAssessmentRequest) -> ProjectAssessmentRespon
         disclaimer=disclaimer,
     )
 
-    # Cross-evidence triangulation stub
+    # Cross-evidence triangulation
+    is_mb_sync = None
+    if progress_res.status == "EVALUATED":
+        prog_cat = getattr(progress_res, "findingCategory", None)
+        if prog_cat in ("PROGRESS_SPEND_ALIGNED", "PROGRESS_LEADS_EXPENDITURE"):
+            is_mb_sync = True
+        elif prog_cat in ("EXPENDITURE_LEADS_PROGRESS", "MB_EXCEEDS_SANCTION", "EXPENDITURE_EXCEEDS_SANCTION"):
+            is_mb_sync = False
+        else:
+            is_mb_sync = True
+
     cross_evidence = CrossEvidenceTriangulation(
-        isMbExpenditureSynchronized=True if progress_res.status == "EVALUATED" else None,
+        isMbExpenditureSynchronized=is_mb_sync,
         isVisualStageConsistent=True if visual_res.status == "EVALUATED" else None,
         isGeotagWithinTolerance=True if request.projectMaster.coordinates else None,
         duplicateSpatialFound=bool(dup_res.supportingProjectRefs),
@@ -239,6 +249,38 @@ def run_assessment(request: ProjectAssessmentRequest) -> ProjectAssessmentRespon
             SuggestedFieldCheckpoint(
                 checkpoint=delay_rec,
                 targetEvidenceRef=delay_res.supportingEvidenceRefs[0] if delay_res.supportingEvidenceRefs else None,
+            )
+        )
+
+    # Progress-Expenditure risk driver and checkpoint
+    if progress_res.status == "EVALUATED" and progress_res.score is not None:
+        p_cat = getattr(progress_res, "findingCategory", None)
+        if p_cat in ("EXPENDITURE_LEADS_PROGRESS", "MB_EXCEEDS_SANCTION", "EXPENDITURE_EXCEEDS_SANCTION", "BILL_EXCEEDS_MB") or progress_res.score >= 40.0:
+            factor_title = "Progress-Expenditure Divergence"
+            if p_cat == "MB_EXCEEDS_SANCTION":
+                factor_title = "MB Measurement Outlay Exceeds Project Sanction"
+            elif p_cat == "EXPENDITURE_LEADS_PROGRESS":
+                factor_title = "Expenditure Disproportionately Leads Physical Progress"
+            elif p_cat == "EXPENDITURE_EXCEEDS_SANCTION":
+                factor_title = "Cumulative Expenditure Exceeds Sanctioned Budget"
+
+            primary_drivers.append(
+                PrimaryRiskDriver(
+                    factor=factor_title,
+                    impact=f"+{round(progress_res.score * settings.WEIGHT_PROGRESS_EXPENDITURE, 1)} pts",
+                    description=getattr(progress_res, "explanation", None) or "Progress-expenditure analysis indicates material divergence between physical milestones and financial disbursements.",
+                    supportingEvidenceRefs=progress_res.supportingEvidenceRefs,
+                    supportingProjectRefs=[],
+                    supportingRecordRefs=progress_res.supportingRecordRefs,
+                )
+            )
+
+    prog_rec = getattr(progress_res, "humanVerificationRecommendation", None)
+    if prog_rec and prog_rec not in [c.checkpoint for c in checkpoints]:
+        checkpoints.append(
+            SuggestedFieldCheckpoint(
+                checkpoint=prog_rec,
+                targetEvidenceRef=progress_res.supportingEvidenceRefs[0] if progress_res.supportingEvidenceRefs else None,
             )
         )
 

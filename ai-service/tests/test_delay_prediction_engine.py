@@ -4,7 +4,7 @@ import sys
 import unittest
 from datetime import date
 from pathlib import Path
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 # Lightweight stubs for external packages when running in uninstalled/scaffold environments
 if "pydantic" not in sys.modules:
@@ -34,6 +34,7 @@ from app.schemas.assessment import (
     DelayFinding,
     DelayPredictionEngineResult,
     DuplicateCandidateProjectInput,
+    EngineResult,
     FinancialsInput,
     PeerGroupStatisticsInput,
     PhotoEvidenceInput,
@@ -467,7 +468,8 @@ class TestDelayPredictionEngine(unittest.TestCase):
         req = _build_request_from_fixture(fixtures[0])
         req.timeline = None  # Force Engine 2 to INSUFFICIENT_DATA
 
-        response = run_assessment(req)
+        with patch("app.engines.orchestrator.evaluate_progress_spend_divergence", return_value=EngineResult(status="UNAVAILABLE")):
+            response = run_assessment(req)
 
         # Engine 1 evaluated (score 62.0, w=0.20)
         self.assertEqual(response.engineResults.costAnomaly.status, "EVALUATED")
@@ -491,7 +493,8 @@ class TestDelayPredictionEngine(unittest.TestCase):
             fixtures = json.load(f)
 
         req = _build_request_from_fixture(fixtures[0])
-        response = run_assessment(req)
+        with patch("app.engines.orchestrator.evaluate_progress_spend_divergence", return_value=EngineResult(status="UNAVAILABLE")):
+            response = run_assessment(req)
 
         cost_score = response.engineResults.costAnomaly.score
         delay_score = response.engineResults.delayRisk.score

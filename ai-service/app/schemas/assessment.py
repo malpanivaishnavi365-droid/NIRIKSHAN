@@ -42,6 +42,8 @@ class FinancialsInput(BaseModel):
     cumulativeExpenditure: float = 0.0
     latestBillClaimedAmount: float = 0.0
     claimedMilestonePct: float = 0.0
+    latestBillPassedAmount: Optional[float] = None
+    latestBillStatus: Optional[str] = None  # SUBMITTED, PASSED, PAID, REJECTED
 
 
 class PeerGroupStatisticsInput(BaseModel):
@@ -199,6 +201,32 @@ class DelayPredictionEngineResult(EngineResult):
     findings: List[DelayFinding] = Field(default_factory=list)
 
 
+class ProgressExpenditureFinding(BaseModel):
+    category: str  # PROGRESS_SPEND_ALIGNED, EXPENDITURE_LEADS_PROGRESS, PROGRESS_LEADS_EXPENDITURE, MB_EXCEEDS_SANCTION, BILL_EXCEEDS_MB, EXPENDITURE_EXCEEDS_SANCTION, INSUFFICIENT_FINANCIAL_DATA, INVALID_NUMERICAL_INPUT
+    explanation: str
+    sanctionedAmount: float
+    cumulativeExpenditure: float
+    expenditureRatio: Optional[float] = None
+    claimedMilestonePct: Optional[float] = None
+    progressRatio: Optional[float] = None
+    divergenceIndex: Optional[float] = None
+    totalMbValue: Optional[float] = None
+    latestBillClaimed: Optional[float] = None
+    latestBillPassed: Optional[float] = None
+    verificationRecommendation: str = ""
+
+
+class ProgressExpenditureEngineResult(EngineResult):
+    engineName: str = "Progress-Expenditure Consistency Engine"
+    findingCategory: Optional[str] = None
+    explanation: Optional[str] = None
+    divergenceIndex: Optional[float] = None
+    observedValues: Optional[Dict[str, Any]] = None
+    comparisonBasis: Optional[str] = None
+    humanVerificationRecommendation: Optional[str] = None
+    findings: List[ProgressExpenditureFinding] = Field(default_factory=list)
+
+
 class VisualEvidenceEngineResult(EngineResult):
     trackAMetadataConsistencyScore: Optional[float] = None
     trackBStageClassificationScore: Optional[float] = None
@@ -208,7 +236,7 @@ class EngineResultsCollection(BaseModel):
     costAnomaly: Union[CostAnomalyEngineResult, EngineResult]
     duplicateRisk: EngineResult
     delayRisk: Union[DelayPredictionEngineResult, EngineResult]
-    progressSpendDivergence: EngineResult
+    progressSpendDivergence: Union[ProgressExpenditureEngineResult, EngineResult]
     visualEvidence: VisualEvidenceEngineResult
 
 
