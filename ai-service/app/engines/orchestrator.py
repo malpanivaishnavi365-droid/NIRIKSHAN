@@ -116,7 +116,13 @@ def run_assessment(request: ProjectAssessmentRequest) -> ProjectAssessmentRespon
     dup_res = evaluate_duplicate_risk(request.projectMaster, request.duplicateCandidateProjects)
     delay_res = evaluate_delay_risk(request.timeline, request.reportedContractorRecord, request.financials)
     progress_res = evaluate_progress_spend_divergence(request.financials, request.costAnalysisItems)
-    visual_res = evaluate_visual_evidence(request.photoEvidence)
+    visual_res = evaluate_visual_evidence(
+        photos=request.photoEvidence,
+        project_master=request.projectMaster,
+        financials=request.financials,
+        timeline=request.timeline,
+        historical_photos=getattr(request, "historicalPhotoRecords", []),
+    )
 
     engine_collection = EngineResultsCollection(
         costAnomaly=cost_res,
@@ -187,10 +193,25 @@ def run_assessment(request: ProjectAssessmentRequest) -> ProjectAssessmentRespon
         else:
             is_mb_sync = True
 
+    is_visual_stage_consistent = None
+    if visual_res.status == "EVALUATED" and getattr(visual_res, "findings", None):
+        stage_findings = [
+            f for f in visual_res.findings
+            if getattr(f, "category", None) in ("STAGE_PROGRESS_ALIGNED", "REPORTED_STAGE_DEFICIT", "REPORTED_STAGE_LEADS_PROGRESS")
+        ]
+        if stage_findings:
+            is_visual_stage_consistent = all(f.category == "STAGE_PROGRESS_ALIGNED" for f in stage_findings)
+
+    is_geotag_within_tolerance = None
+    if visual_res.status == "EVALUATED" and getattr(visual_res, "findings", None):
+        geotag_findings = [f for f in visual_res.findings if getattr(f, "spatialDistanceMeters", None) is not None]
+        if geotag_findings:
+            is_geotag_within_tolerance = all(f.spatialDistanceMeters <= 100.0 for f in geotag_findings)
+
     cross_evidence = CrossEvidenceTriangulation(
         isMbExpenditureSynchronized=is_mb_sync,
-        isVisualStageConsistent=True if visual_res.status == "EVALUATED" else None,
-        isGeotagWithinTolerance=True if request.projectMaster.coordinates else None,
+        isVisualStageConsistent=is_visual_stage_consistent,
+        isGeotagWithinTolerance=is_geotag_within_tolerance,
         duplicateSpatialFound=bool(dup_res.supportingProjectRefs),
     )
 
@@ -317,6 +338,40 @@ def run_assessment(request: ProjectAssessmentRequest) -> ProjectAssessmentRespon
             SuggestedFieldCheckpoint(
                 checkpoint=dup_rec,
                 targetEvidenceRef=dup_res.supportingEvidenceRefs[0] if dup_res.supportingEvidenceRefs else None,
+            )
+        )
+
+    # Visual evidence risk driver and checkpoint
+    if visual_res.status == "EVALUATED" and visual_res.score is not None:
+        vis_cat = getattr(visual_res, "findingCategory", None)
+        if vis_cat in ("REPORTED_STAGE_DEFICIT", "GEOTAG_OUT_OF_TOLERANCE", "POTENTIAL_IMAGE_REUSE_CANDIDATE", "FUTURE_TIMESTAMP_ANOMALY") or visual_res.score >= 40.0:
+            factor_title = "Photo Metadata / Reported Stage Discrepancy"
+            if vis_cat == "REPORTED_STAGE_DEFICIT":
+                factor_title = "Reported Construction Stage Deficit vs. Milestone Progress"
+            elif vis_cat == "GEOTAG_OUT_OF_TOLERANCE":
+                factor_title = "Photo Geotag Location Beyond Site Tolerance (>500m)"
+            elif vis_cat == "POTENTIAL_IMAGE_REUSE_CANDIDATE":
+                factor_title = "Potential Photo Reuse / Duplicate Perceptual Hash Match"
+            elif vis_cat == "FUTURE_TIMESTAMP_ANOMALY":
+                factor_title = "Photo Capture Timestamp Beyond Evaluation Date"
+
+            primary_drivers.append(
+                PrimaryRiskDriver(
+                    factor=factor_title,
+                    impact=f"+{round(visual_res.score * settings.WEIGHT_VISUAL_EVIDENCE, 1)} pts",
+                    description=getattr(visual_res, "explanation", None) or "Visual evidence analysis identified discrepancies in reported stage or photo metadata.",
+                    supportingEvidenceRefs=visual_res.supportingEvidenceRefs,
+                    supportingProjectRefs=visual_res.supportingProjectRefs,
+                    supportingRecordRefs=[],
+                )
+            )
+
+    vis_rec = getattr(visual_res, "humanVerificationRecommendation", None)
+    if vis_rec and vis_rec not in [c.checkpoint for c in checkpoints]:
+        checkpoints.append(
+            SuggestedFieldCheckpoint(
+                checkpoint=vis_rec,
+                targetEvidenceRef=visual_res.supportingEvidenceRefs[0] if visual_res.supportingEvidenceRefs else None,
             )
         )
 

@@ -111,6 +111,15 @@ class PhotoEvidenceInput(BaseModel):
     secureStreamToken: Optional[str] = None
 
 
+class HistoricalPhotoRecordInput(BaseModel):
+    candidateProjectId: str
+    workCode: str
+    evidenceRef: str
+    claimedStage: Optional[str] = None
+    pHash: str
+    captureTimestamp: Optional[datetime] = None
+
+
 class ProjectAssessmentRequest(BaseModel):
     assessmentContext: AssessmentContext
     projectMaster: ProjectMasterInput
@@ -120,6 +129,7 @@ class ProjectAssessmentRequest(BaseModel):
     timeline: Optional[TimelineInput] = None
     reportedContractorRecord: Optional[ReportedContractorRecordInput] = None
     photoEvidence: List[PhotoEvidenceInput] = Field(default_factory=list)
+    historicalPhotoRecords: List[HistoricalPhotoRecordInput] = Field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------
@@ -255,9 +265,33 @@ class DuplicateDetectionEngineResult(EngineResult):
     findings: List[DuplicateMatchFinding] = Field(default_factory=list)
 
 
+class VisualFinding(BaseModel):
+    evidenceRef: str
+    category: str  # GEOTAG_VERIFIED_ON_SITE, GEOTAG_PERIPHERY_WARNING, GEOTAG_OUT_OF_TOLERANCE, GEOTAG_UNAVAILABLE, BASELINE_OR_PRE_SANCTION_PHOTO, FUTURE_TIMESTAMP_ANOMALY, POTENTIAL_IMAGE_REUSE_CANDIDATE, METADATA_UNAVAILABLE, STAGE_PROGRESS_ALIGNED, REPORTED_STAGE_DEFICIT, REPORTED_STAGE_LEADS_PROGRESS, STAGE_INFORMATION_UNAVAILABLE, INSUFFICIENT_PHOTO_EVIDENCE
+    explanation: str
+    claimedStage: Optional[str] = None
+    claimedMilestonePct: Optional[float] = None
+    spatialDistanceMeters: Optional[float] = None
+    pHashHammingDistance: Optional[int] = None
+    collisionEvidenceRef: Optional[str] = None
+    collisionProjectId: Optional[str] = None
+    captureTimestamp: Optional[str] = None
+    humanVerificationRecommendation: str = ""
+
+
 class VisualEvidenceEngineResult(EngineResult):
+    engineName: str = "Photo Metadata & Reported-Stage Consistency Engine"
+    findingCategory: Optional[str] = None
+    explanation: Optional[str] = None
+    trackAMetadataDiscrepancyScore: Optional[float] = None
+    trackBStageDiscrepancyScore: Optional[float] = None
+    # Legacy fields preserved with documented risk directionality (higher = higher discrepancy / verification priority risk)
     trackAMetadataConsistencyScore: Optional[float] = None
     trackBStageClassificationScore: Optional[float] = None
+    observedValues: Optional[Dict[str, Any]] = None
+    comparisonBasis: Optional[str] = None
+    humanVerificationRecommendation: Optional[str] = None
+    findings: List[VisualFinding] = Field(default_factory=list)
 
 
 class EngineResultsCollection(BaseModel):

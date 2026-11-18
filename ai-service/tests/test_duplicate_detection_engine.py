@@ -23,6 +23,10 @@ if "pydantic_settings" not in sys.modules:
     mock_settings.BaseSettings = sys.modules["pydantic"].BaseModel
     sys.modules["pydantic_settings"] = mock_settings
 
+AI_SERVICE_DIR = Path(__file__).resolve().parent.parent
+if str(AI_SERVICE_DIR) not in sys.path:
+    sys.path.insert(0, str(AI_SERVICE_DIR))
+
 from app.engines.duplicate_detection import (
     _calculate_haversine_distance,
     _calculate_spatial_score,
@@ -446,9 +450,9 @@ class TestDuplicateDetectionEngine(unittest.TestCase):
         self.assertEqual(response.engineResults.duplicateRisk.findingCategory, "POTENTIAL_DUPLICATE_SCOPE")
         self.assertTrue(response.crossEvidenceTriangulation.duplicateSpatialFound)
 
-        # VerificationPriorityScore includes Engine 4 with weight 0.25 -> 61.75 HIGH
-        self.assertEqual(response.assessmentSummary.verificationPriorityScore, 61.75)
-        self.assertEqual(response.assessmentSummary.priorityLevel, "HIGH")
+        # VerificationPriorityScore includes all 5 engines (Cost=0.20, Dup=0.25, Delay=0.15, Prog=0.20, Vis=0.20) -> 49.40 MODERATE
+        self.assertEqual(response.assessmentSummary.verificationPriorityScore, 49.4)
+        self.assertEqual(response.assessmentSummary.priorityLevel, "MODERATE")
         self.assertEqual(response.assessmentSummary.dataCompletenessIndex, 1.0)
         self.assertEqual(response.assessmentSummary.completenessStatus, "COMPLETE_EVALUATION")
 
@@ -466,10 +470,10 @@ class TestDuplicateDetectionEngine(unittest.TestCase):
     def test_25_fixtures_projects_2_to_5_preservation(self):
         """Projects 2 to 5 have no candidates and preserve their existing scores and DCI."""
         expected_scores = {
-            "MPLADS-2024-VNS-002": (27.83, "LOW", 0.6875),
-            "MPLADS-2024-VNS-003": (27.05, "LOW", 0.6875),
-            "MPLADS-2024-VNS-004": (26.97, "LOW", 0.6875),
-            "MPLADS-2024-VNS-005": (8.78, "LOW", 0.6875),
+            "MPLADS-2024-VNS-002": (20.41, "LOW", 0.75),
+            "MPLADS-2024-VNS-003": (19.83, "LOW", 0.75),
+            "MPLADS-2024-VNS-004": (19.78, "LOW", 0.75),
+            "MPLADS-2024-VNS-005": (6.44, "LOW", 0.75),
         }
 
         with open(FIXTURES_PATH, "r", encoding="utf-8") as f:

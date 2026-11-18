@@ -23,6 +23,10 @@ if "pydantic_settings" not in sys.modules:
     mock_settings.BaseSettings = sys.modules["pydantic"].BaseModel
     sys.modules["pydantic_settings"] = mock_settings
 
+AI_SERVICE_DIR = Path(__file__).resolve().parent.parent
+if str(AI_SERVICE_DIR) not in sys.path:
+    sys.path.insert(0, str(AI_SERVICE_DIR))
+
 from app.engines.cost_anomaly import evaluate_cost_anomaly
 from app.engines.delay_prediction import evaluate_delay_risk
 from app.engines.progress_expenditure import evaluate_progress_spend_divergence
@@ -454,7 +458,8 @@ class TestProgressExpenditureEngine(unittest.TestCase):
             fixtures = json.load(f)
 
         req = _build_request_from_fixture(fixtures[0])
-        with patch("app.engines.orchestrator.evaluate_duplicate_risk", return_value=EngineResult(status="UNAVAILABLE")):
+        with patch("app.engines.orchestrator.evaluate_duplicate_risk", return_value=EngineResult(status="UNAVAILABLE")), \
+             patch("app.engines.orchestrator.evaluate_visual_evidence", return_value=EngineResult(status="UNAVAILABLE")):
             response = run_assessment(req)
 
         cost_res = response.engineResults.costAnomaly
@@ -491,7 +496,8 @@ class TestProgressExpenditureEngine(unittest.TestCase):
         req = _build_request_from_fixture(fixtures[0])
         req.financials.sanctionedAmount = 0.0  # Forces Engine 3 to INSUFFICIENT_DATA
 
-        with patch("app.engines.orchestrator.evaluate_duplicate_risk", return_value=EngineResult(status="UNAVAILABLE")):
+        with patch("app.engines.orchestrator.evaluate_duplicate_risk", return_value=EngineResult(status="UNAVAILABLE")), \
+             patch("app.engines.orchestrator.evaluate_visual_evidence", return_value=EngineResult(status="UNAVAILABLE")):
             response = run_assessment(req)
 
         # Engine 1 and 2 remain evaluated
@@ -645,11 +651,11 @@ class TestProgressExpenditureEngine(unittest.TestCase):
         }
 
         expected_composite_scores = {
-            "MPLADS-2024-VNS-001": 61.75,
-            "MPLADS-2024-VNS-002": 27.83,
-            "MPLADS-2024-VNS-003": 27.05,
-            "MPLADS-2024-VNS-004": 26.97,
-            "MPLADS-2024-VNS-005": 8.78,
+            "MPLADS-2024-VNS-001": 49.40,
+            "MPLADS-2024-VNS-002": 20.41,
+            "MPLADS-2024-VNS-003": 19.83,
+            "MPLADS-2024-VNS-004": 19.78,
+            "MPLADS-2024-VNS-005": 6.44,
         }
 
         for fix in fixtures:

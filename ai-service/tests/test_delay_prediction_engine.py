@@ -24,6 +24,10 @@ if "pydantic_settings" not in sys.modules:
     mock_settings.BaseSettings = sys.modules["pydantic"].BaseModel
     sys.modules["pydantic_settings"] = mock_settings
 
+AI_SERVICE_DIR = Path(__file__).resolve().parent.parent
+if str(AI_SERVICE_DIR) not in sys.path:
+    sys.path.insert(0, str(AI_SERVICE_DIR))
+
 from app.engines.cost_anomaly import evaluate_cost_anomaly
 from app.engines.delay_prediction import evaluate_delay_risk
 from app.engines.orchestrator import run_assessment
@@ -469,7 +473,8 @@ class TestDelayPredictionEngine(unittest.TestCase):
         req.timeline = None  # Force Engine 2 to INSUFFICIENT_DATA
 
         with patch("app.engines.orchestrator.evaluate_progress_spend_divergence", return_value=EngineResult(status="UNAVAILABLE")), \
-             patch("app.engines.orchestrator.evaluate_duplicate_risk", return_value=EngineResult(status="UNAVAILABLE")):
+             patch("app.engines.orchestrator.evaluate_duplicate_risk", return_value=EngineResult(status="UNAVAILABLE")), \
+             patch("app.engines.orchestrator.evaluate_visual_evidence", return_value=EngineResult(status="UNAVAILABLE")):
             response = run_assessment(req)
 
         # Engine 1 evaluated (score 62.0, w=0.20)
@@ -495,7 +500,8 @@ class TestDelayPredictionEngine(unittest.TestCase):
 
         req = _build_request_from_fixture(fixtures[0])
         with patch("app.engines.orchestrator.evaluate_progress_spend_divergence", return_value=EngineResult(status="UNAVAILABLE")), \
-             patch("app.engines.orchestrator.evaluate_duplicate_risk", return_value=EngineResult(status="UNAVAILABLE")):
+             patch("app.engines.orchestrator.evaluate_duplicate_risk", return_value=EngineResult(status="UNAVAILABLE")), \
+             patch("app.engines.orchestrator.evaluate_visual_evidence", return_value=EngineResult(status="UNAVAILABLE")):
             response = run_assessment(req)
 
         cost_score = response.engineResults.costAnomaly.score
