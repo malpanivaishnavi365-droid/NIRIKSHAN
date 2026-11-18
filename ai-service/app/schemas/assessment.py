@@ -227,6 +227,34 @@ class ProgressExpenditureEngineResult(EngineResult):
     findings: List[ProgressExpenditureFinding] = Field(default_factory=list)
 
 
+class DuplicateMatchFinding(BaseModel):
+    candidateProjectId: str
+    workCode: str
+    candidateTitle: str
+    candidateCategory: str
+    spatialDistanceMeters: Optional[float] = None
+    spatialProximityBand: str  # STRICT_POINT, CLUSTER_BUFFER, NEIGHBORHOOD_BUFFER, OUT_OF_PROXIMITY, UNKNOWN_COORDINATES
+    textualSimilarityScore: Optional[float] = None
+    categoryMatch: bool = True
+    matchCategory: str  # POTENTIAL_DUPLICATE_SCOPE, SPATIAL_CLUSTER_DIFFERENT_SCOPE, SPATIAL_PROXIMITY_UNVERIFIED_SCOPE, TEXTUAL_SIMILARITY_UNVERIFIED_LOCATION, TEXTUAL_SIMILARITY_DISPERSED, DISTINCT_WORKS, INSUFFICIENT_COMPARISON_DATA
+    matchRiskScore: Optional[float] = None
+    explanation: str
+    humanVerificationRecommendation: str
+
+
+class DuplicateDetectionEngineResult(EngineResult):
+    engineName: str = "Duplicate Project Detection Engine"
+    findingCategory: Optional[str] = None
+    explanation: Optional[str] = None
+    screenedCandidatesCount: int = 0
+    highestRiskScore: Optional[float] = None
+    closestDistanceMeters: Optional[float] = None
+    observedValues: Optional[Dict[str, Any]] = None
+    comparisonBasis: Optional[str] = None
+    humanVerificationRecommendation: Optional[str] = None
+    findings: List[DuplicateMatchFinding] = Field(default_factory=list)
+
+
 class VisualEvidenceEngineResult(EngineResult):
     trackAMetadataConsistencyScore: Optional[float] = None
     trackBStageClassificationScore: Optional[float] = None
@@ -234,7 +262,7 @@ class VisualEvidenceEngineResult(EngineResult):
 
 class EngineResultsCollection(BaseModel):
     costAnomaly: Union[CostAnomalyEngineResult, EngineResult]
-    duplicateRisk: EngineResult
+    duplicateRisk: Union[DuplicateDetectionEngineResult, EngineResult]
     delayRisk: Union[DelayPredictionEngineResult, EngineResult]
     progressSpendDivergence: Union[ProgressExpenditureEngineResult, EngineResult]
     visualEvidence: VisualEvidenceEngineResult

@@ -3,7 +3,7 @@ import math
 import sys
 import unittest
 from pathlib import Path
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 # Lightweight stubs for external packages when running in uninstalled/scaffold environments
 if "pydantic" not in sys.modules:
@@ -454,7 +454,8 @@ class TestProgressExpenditureEngine(unittest.TestCase):
             fixtures = json.load(f)
 
         req = _build_request_from_fixture(fixtures[0])
-        response = run_assessment(req)
+        with patch("app.engines.orchestrator.evaluate_duplicate_risk", return_value=EngineResult(status="UNAVAILABLE")):
+            response = run_assessment(req)
 
         cost_res = response.engineResults.costAnomaly
         delay_res = response.engineResults.delayRisk
@@ -490,7 +491,8 @@ class TestProgressExpenditureEngine(unittest.TestCase):
         req = _build_request_from_fixture(fixtures[0])
         req.financials.sanctionedAmount = 0.0  # Forces Engine 3 to INSUFFICIENT_DATA
 
-        response = run_assessment(req)
+        with patch("app.engines.orchestrator.evaluate_duplicate_risk", return_value=EngineResult(status="UNAVAILABLE")):
+            response = run_assessment(req)
 
         # Engine 1 and 2 remain evaluated
         self.assertEqual(response.engineResults.costAnomaly.status, "EVALUATED")
@@ -643,7 +645,7 @@ class TestProgressExpenditureEngine(unittest.TestCase):
         }
 
         expected_composite_scores = {
-            "MPLADS-2024-VNS-001": 56.50,
+            "MPLADS-2024-VNS-001": 61.75,
             "MPLADS-2024-VNS-002": 27.83,
             "MPLADS-2024-VNS-003": 27.05,
             "MPLADS-2024-VNS-004": 26.97,

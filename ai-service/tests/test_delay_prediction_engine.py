@@ -468,7 +468,8 @@ class TestDelayPredictionEngine(unittest.TestCase):
         req = _build_request_from_fixture(fixtures[0])
         req.timeline = None  # Force Engine 2 to INSUFFICIENT_DATA
 
-        with patch("app.engines.orchestrator.evaluate_progress_spend_divergence", return_value=EngineResult(status="UNAVAILABLE")):
+        with patch("app.engines.orchestrator.evaluate_progress_spend_divergence", return_value=EngineResult(status="UNAVAILABLE")), \
+             patch("app.engines.orchestrator.evaluate_duplicate_risk", return_value=EngineResult(status="UNAVAILABLE")):
             response = run_assessment(req)
 
         # Engine 1 evaluated (score 62.0, w=0.20)
@@ -493,7 +494,8 @@ class TestDelayPredictionEngine(unittest.TestCase):
             fixtures = json.load(f)
 
         req = _build_request_from_fixture(fixtures[0])
-        with patch("app.engines.orchestrator.evaluate_progress_spend_divergence", return_value=EngineResult(status="UNAVAILABLE")):
+        with patch("app.engines.orchestrator.evaluate_progress_spend_divergence", return_value=EngineResult(status="UNAVAILABLE")), \
+             patch("app.engines.orchestrator.evaluate_duplicate_risk", return_value=EngineResult(status="UNAVAILABLE")):
             response = run_assessment(req)
 
         cost_score = response.engineResults.costAnomaly.score

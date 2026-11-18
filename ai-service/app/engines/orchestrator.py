@@ -284,6 +284,42 @@ def run_assessment(request: ProjectAssessmentRequest) -> ProjectAssessmentRespon
             )
         )
 
+    # Duplicate risk driver and checkpoint
+    if dup_res.status == "EVALUATED" and dup_res.score is not None:
+        dup_cat = getattr(dup_res, "findingCategory", None)
+        if dup_cat in ("POTENTIAL_DUPLICATE_SCOPE", "SPATIAL_CLUSTER_DIFFERENT_SCOPE", "SPATIAL_PROXIMITY_UNVERIFIED_SCOPE") or dup_res.score >= 40.0:
+            factor_title = "Potential Duplicate Scope / Geographic Cluster"
+            if dup_cat == "POTENTIAL_DUPLICATE_SCOPE":
+                factor_title = "High Spatial Proximity and Textual Scope Overlap"
+            elif dup_cat == "SPATIAL_CLUSTER_DIFFERENT_SCOPE":
+                factor_title = "Spatial Proximity in Shared Cluster (Different Category)"
+            elif dup_cat == "SPATIAL_PROXIMITY_UNVERIFIED_SCOPE":
+                factor_title = "Spatial Proximity with Unverified Scope Descriptions"
+            elif dup_cat == "TEXTUAL_SIMILARITY_UNVERIFIED_LOCATION":
+                factor_title = "Textual Scope Similarity with Unverified Geographic Coordinates"
+            elif dup_cat == "TEXTUAL_SIMILARITY_DISPERSED":
+                factor_title = "Textual Scope Similarity in Dispersed Location"
+
+            primary_drivers.append(
+                PrimaryRiskDriver(
+                    factor=factor_title,
+                    impact=f"+{round(dup_res.score * settings.WEIGHT_DUPLICATE_DETECTION, 1)} pts",
+                    description=getattr(dup_res, "explanation", None) or "Geographic and scope comparison indicates proximity to previously sanctioned works.",
+                    supportingEvidenceRefs=dup_res.supportingEvidenceRefs,
+                    supportingProjectRefs=dup_res.supportingProjectRefs,
+                    supportingRecordRefs=[],
+                )
+            )
+
+    dup_rec = getattr(dup_res, "humanVerificationRecommendation", None)
+    if dup_rec and dup_rec not in [c.checkpoint for c in checkpoints]:
+        checkpoints.append(
+            SuggestedFieldCheckpoint(
+                checkpoint=dup_rec,
+                targetEvidenceRef=dup_res.supportingEvidenceRefs[0] if dup_res.supportingEvidenceRefs else None,
+            )
+        )
+
     if score is not None and not primary_drivers:
         primary_drivers.append(
             PrimaryRiskDriver(
