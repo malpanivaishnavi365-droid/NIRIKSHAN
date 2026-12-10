@@ -1,0 +1,39 @@
+# NIRIKSHAN Dedicated Test Profile Configuration
+# Enforces complete database isolation: tests must strictly connect to 'nirikshan_test_db'
+spring:
+  config:
+    activate:
+      on-profile: test
+
+  datasource:
+    # Dedicated test database URL with test-specific environment variable override
+    url: ${NIRIKSHAN_TEST_DATASOURCE_URL:jdbc:postgresql://localhost:5432/nirikshan_test_db}
+    username: ${NIRIKSHAN_TEST_DATASOURCE_USERNAME:nirikshan_test_admin}
+    password: ${NIRIKSHAN_TEST_DATASOURCE_PASSWORD:nirikshan_test_secret}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+      idle-timeout: 10000
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: false
+        show_sql: false
+
+  flyway:
+    enabled: true
+    # Strictly disable automatic baselining for tests: target test DB must be fresh & empty
+    baseline-on-migrate: false
+    # Strictly disable destructive schema drops
+    clean-disabled: true
+    locations: classpath:db/migration
+
+nirikshan:
+  seeder:
+    # Strictly keep automatic seeding disabled during application context startup
+    auto-run: false

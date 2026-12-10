@@ -6,7 +6,14 @@ server:
 spring:
   application:
     name: nirikshan-backend
-  
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${NIRIKSHAN_JWT_ISSUER_URI:}
+          jwk-set-uri: ${NIRIKSHAN_JWT_JWK_SET_URI:}
+
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/nirikshan_db}
     username: ${SPRING_DATASOURCE_USERNAME:nirikshan_admin}
@@ -39,6 +46,16 @@ nirikshan:
   evidence-vault:
     base-path: ${EVIDENCE_VAULT_PATH:/var/nirikshan/evidence}
     token-ttl-minutes: 5
+  security:
+    jwt:
+      audience: ${NIRIKSHAN_JWT_AUDIENCE:nirikshan-api}
+      roles-claim-path: ${NIRIKSHAN_JWT_ROLES_CLAIM_PATH:roles}
+      district-claim-path: ${NIRIKSHAN_JWT_DISTRICT_CLAIM_PATH:district}
+      state-claim-path: ${NIRIKSHAN_JWT_STATE_CLAIM_PATH:state}
+      nationwide-entitlement-claim-path: ${NIRIKSHAN_JWT_NATIONWIDE_CLAIM_PATH:nationwide_access}
+      clock-skew-seconds: ${NIRIKSHAN_JWT_CLOCK_SKEW_SECONDS:60}
+    authorization:
+      admin-nationwide-access-enabled: ${NIRIKSHAN_ADMIN_NATIONWIDE_ACCESS:false}
 
 # Management and Actuator
 management:

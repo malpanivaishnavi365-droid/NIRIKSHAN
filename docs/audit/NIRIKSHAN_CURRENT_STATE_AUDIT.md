@@ -1,0 +1,41 @@
+# NIRIKSHAN (निरीक्षण) — COMPLETE SYSTEM & REPOSITORY STATE AUDIT
+
+**Document ID:** `NIR-AUD-001`  
+**Audit Date:** 2026-12-09  
+**Baseline Commit:** `6c48a65f63cdd79c867aed7f7ec702b4dfe22a18`  
+**Branch:** `main`  
+**Audit Standard:** Read-Only Deep Codebase & Execution Inspection (Evidence-Based)
+
+---
+
+## 1. Executive Summary & Verified Stack
+
+- **Frontend (`frontend/`):** React 18.2.0, TypeScript 5.2.2, Vite 5.4.21, Tailwind CSS 3.4.17, Leaflet 1.9.4 / react-leaflet 4.2.1. **Zero unit tests** (`0` test files; verified via `tsc && vite build`).
+- **Backend (`backend/`):** Java 21 (Temurin 21.0.13.1), Spring Boot 3.3.5, Spring Security 6 OAuth2 Resource Server, Spring Data JPA / Hibernate (`ddl-auto: validate`), Flyway (`enabled: true`). **279 non-DB unit/slice tests pass**; 3 DB-dependent integration test classes (`NirikshanSchemaValidationTest`, `DatabaseSeederIntegrationTest`, `ProjectSeederRollbackTest`) require live `nirikshan_test_db`.
+- **AI Analytics Microservice (`ai-service/`):** Python, FastAPI 0.111+, Pydantic v2. **138 unit tests pass** across all 5 deterministic engines and orchestrator.
+- **Persistence (`V1__initial_schema.sql`):** PostgreSQL 16 + PostGIS (`30` tables defined in `V1`).
+
+---
+
+## 2. Feature & Component Inventory (Honest Classification)
+
+| Feature | Intended Purpose | Frontend Evidence | Backend Evidence | Database Evidence | API Evidence | Test Evidence | Status | Actual Gap | Risk | Recommendation |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **Public Citizen Homepage & Listing** | Read-only public transparency portal | `GuestDashboard.tsx`, `PublicProjectListPage.tsx`, `publicProjects.ts` | No unauthenticated `/projects` route in `SecurityConfig.java` | `projects`, `synthetic-data/fixtures/projects.json` | Frontend falls back to `CANONICAL_PUBLIC_PROJECTS` on 401 | `tsc && vite build` (no unit tests) | **Partially implemented** | Backend lacks a public read-only `/public/projects` projection endpoint | Medium: public portal relies on client-side fallback when unauthenticated | Add dedicated read-only public endpoint with zero internal AI/audit fields |
+| **Public Project Details & Locate on Map** | Public dossier + single-click GIS navigation | `PublicProjectDetailPage.tsx`, `App.tsx`, `ProjectMapPage.tsx` | None (uses public fallback / authenticated API) | `projects`, `project_photos` | URL query sync `?tab=map&project=<id>` | `tsc && vite build` | **Partially implemented** | Depends on backend public API for live DB records; non-Varanasi non-canonical IDs need live API | Low | Wire to dedicated public endpoint |
+| **GIS Map & Evidence Explorer** | Leaflet map with CARTO Voyager / OSM tiles, category markers, AI alert halos | `ProjectMapPage.tsx` | `ProjectDossierController.java` | `projects.location_geom`, `project_photos` | `GET /api/v1/projects` | `tsc && vite build` (fixed `CRITICAL`/`MODERATE` color mapping & `FIELD_INSPECTOR` AI halo leak) | **Implemented but unverified** | No automated frontend UI/map tests | Low | Add Vitest/Playwright tests for marker selection & RBAC isolation |
+| **RBAC Role Switcher & Auth** | Demo identity switching & fail-closed JWT validation | `RoleSwitcher.tsx`, `useActiveUser.ts`, `auth.ts` | `SecurityConfig.java`, `JwtRoleConverter.java`, `LocalDemoJwtDecoderConfig.java` | JWT claims (`roles`, `district`, `state`, `nationwide_access`) | Bearer token on `/api/v1/**` | `JwtRoleConverterTest`, `LocalDemoJwtDecoderConfigTest`, `SecurityConfigJwtDecoderTest`, `JwtAuthenticationIntegrationTest` | **Implemented and verified** | `getActiveUser()` defaults to `admin_nationwide` when `localStorage` is empty | Medium: demo default is privileged | Consider defaulting empty `localStorage` to `guest_public` |
+| **Ministry Admin & State Analyst Dashboards** | National/State oversight & analytics | `AdminDashboard.tsx`, `AnalystDashboard.tsx`, `AnalyticsPage.tsx` | `AnalyticsController.java`, `AuditController.java` | `projects`, `project_risk_assessments` | `@RequestMapping("/api/v1/analytics")` (double `/api/v1` prefix with context-path!) | `AnalyticsControllerTest`, `AuditServiceTest` | **Partially implemented** | Double `/api/v1` prefix on 4 controllers; `AuditService` is in-memory only (does not write `audit_events` table) | High: runtime 404s on `/api/v1/analytics/*` and `/api/v1/projects/*` due to `context-path: /api/v1` | Remove `/api/v1` from controller `@RequestMapping` and update `@WebMvcTest` paths |
+| **District Reviewer Dossier & Assessment** | Project dossier, financials, MBs, AI assessment | `ReviewerDashboard.tsx`, `ProjectDetailPage.tsx` | `ProjectDossierController.java`, `ProjectAssessmentController.java` | `projects`, `sanction_orders`, `measurement_books`, `milestone_bills`, `project_risk_assessments` | Double `/api/v1` prefix bug on controller `@RequestMapping` | `ProjectDossierControllerTest`, `ProjectAssessmentControllerTest`, `ProjectSecurityServiceTest` | **Partially implemented** | Double `/api/v1` prefix; `ProjectDossierService` has N+1 bill/MB queries and post-pagination priority filtering | High | Fix controller `@RequestMapping` and optimize queries |
+| **Field Inspector Workflow** | Mobile inspection submission & offline drafts | `InspectorDashboard.tsx`, `offlineStorage.ts` | `FieldInspectionController.java` (`/inspections/submit`), `FieldInspectionService.java` | `field_inspection_reports` (V1 table exists) | `POST /api/v1/inspections/submit` | `FieldInspectionServiceTest` | **Partially implemented** | `InspectorDashboard.tsx` uses 100% static Varanasi mock data; `offlineStorage.ts` unused; `FieldInspectionService` only deduplicates in memory without DB persistence | High: field visits are not persisted to `field_inspection_reports` | Wire `FieldInspectionService` to `FieldInspectionReportRepository` and connect UI |
+| **5 AI Verification Engines + VPS/DCI** | Deterministic multi-engine verification priority & completeness | `AssessmentView.tsx` | `ProjectAssessmentService.java`, `AiServiceClient.java`, `AiServiceCircuitBreaker.java` | `project_risk_assessments`, `engine_assessment_results` | `POST /api/v1/ai/assess-project` | **138/138 Python unit tests pass**; `AiServiceClientTest`, `AiServiceCircuitBreakerTest` pass | **Implemented and verified** | `orchestrator.py` uses `<=100m` tolerance vs `visual_evidence.py` `<=500m`; V1 `finding_*_references` tables unused (stored in JSONB) | Low | Align tolerance constant and document JSONB provenance |
+| **Evidence Upload, Retention, Backup, Notifications** | File upload, legal holds, backup manifest, alerts | None | `FileValidationService`, `LocalStorageService`, `RetentionController`, `BackupController`, `NotificationController` | `evidence_records`, `audit_events` | `/retention`, `/backup`, `/notifications` | `FileValidationServiceTest`, `DataRetentionServiceTest`, `BackupManifestServiceTest`, `NotificationServiceTest` | **Partially implemented** | No upload controller; Retention/Notifications are in-memory; BackupController passes hardcoded counts & wrong table names | Medium | Implement real DB-backed queries and upload endpoint |
+| **Flyway Database Schema & Indexes** | PostgreSQL 16 + PostGIS schema & indexes | N/A | JPA Entities | `V1__initial_schema.sql` (30 tables), `V2__performance_and_scalability_indexes.sql` | N/A | **Not verifiable** (no live Postgres in env; V2 has 5 invalid table/column names) | **Partially implemented** | `V2` references `assessment_id`, `bill_mb_mappings`, `mb_entries.item_sequence`, `field_inspections`, `project_photos.captured_at` (all absent in `V1`) | **Critical**: clean Flyway migration will fail on V2 | Fix `V2` SQL (requires DB migration approval) |
+
+---
+
+## 3. Verified Execution Summary (2026-12-09)
+
+1. **AI Service (`ai-service`):** `python -m unittest discover -s tests -v` — **138 passed, 0 failed** (`0.023s`).
+2. **Frontend (`frontend`):** `npm.cmd run build` (`tsc && vite build`) — **EXIT 0** (`✓ built in 4.34s`, 1,610 modules). **0 unit test files**.
+3. **Backend (`backend`):** `.\mvnw.cmd test -Dtest="!NirikshanSchemaValidationTest,!DatabaseSeederIntegrationTest,!ProjectSeederRollbackTest"` — **279 passed, 0 failed, 0 skipped** (`BUILD SUCCESS`). 3 DB-dependent integration test classes excluded because PostgreSQL/PostGIS is not running in this environment.

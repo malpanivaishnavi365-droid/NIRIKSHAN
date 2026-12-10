@@ -8,6 +8,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -23,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * Note: Must not be executed in Checkpoint 4 until live database container is authorized and running.
  */
 @SpringBootTest
+@ActiveProfiles("test")
 class DatabaseSeederIntegrationTest {
 
     @Autowired

@@ -1,0 +1,4 @@
+# NIRIKSHAN Test-Classpath ApplicationContextInitializer
+# Globally enforces fail-closed database test isolation for all Spring Boot test contexts
+org.springframework.context.ApplicationContextInitializer=\
+com.nirikshan.test.isolation.DatabaseTestIsolationGuard
