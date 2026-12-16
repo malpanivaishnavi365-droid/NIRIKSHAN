@@ -27,8 +27,6 @@ services:
     dockerfilePath: ./docker/Dockerfile.backend
     dockerContext: ./backend
     healthCheckPath: /api/v1/health
-    dockerCommand: >
-      sh -c 'exec java -Dspring.datasource.url=jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME} -jar app.jar'
     envVars:
       - key: SERVER_PORT
         value: "8080"
@@ -73,6 +71,6 @@ services:
         destination: /index.html
     envVars:
       - key: VITE_API_BASE_URL
-        value: "https://nirikshan-backend.onrender.com/api/v1"
+        value: "https://nirikshan-backend-msx1.onrender.com/api/v1"
       - key: VITE_AI_BASE_URL
-        value: "https://nirikshan-ai.onrender.com/api/v1"
+        value: "https://nirikshan-ai-3fag.onrender.com/api/v1"
