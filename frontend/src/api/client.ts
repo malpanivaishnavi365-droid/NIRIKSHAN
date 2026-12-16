@@ -2,6 +2,7 @@ import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { AppRole, PRESET_USERS, UserProfile } from '../types/auth';
 
 const STORAGE_KEY_USER = 'nirikshan_active_user';
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/+$/, '');
 
 /**
  * Role Simulator / Identity Switcher is strictly restricted to explicit
@@ -67,7 +68,7 @@ export const authenticateGovernmentToken = async (rawToken: string): Promise<Use
   if (!token) {
     throw new Error('Authentication token is required.');
   }
-  const response = await axios.get<ServerIdentityResponse>('/api/v1/auth/me', {
+  const response = await axios.get<ServerIdentityResponse>(`${API_BASE_URL}/auth/me`, {
     headers: {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
@@ -105,7 +106,7 @@ export const authenticateGovernmentToken = async (rawToken: string): Promise<Use
 };
 
 export const apiClient = axios.create({
-  baseURL: '/api/v1',
+  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -126,7 +127,13 @@ apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
 });
 
 apiClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const ct = String(response.headers?.['content-type'] || '');
+    if (ct.includes('text/html') || (typeof response.data === 'string' && response.data.trimStart().startsWith('<'))) {
+      return Promise.reject(new Error('Received HTML instead of JSON API response.'));
+    }
+    return response;
+  },
   (error: AxiosError<{ message?: string; error?: string }>) => {
     const status = error.response?.status;
     const message = error.response?.data?.message || error.response?.data?.error || error.message;
