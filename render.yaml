@@ -74,3 +74,5 @@ services:
         value: "https://nirikshan-backend-msx1.onrender.com/api/v1"
       - key: VITE_AI_BASE_URL
         value: "https://nirikshan-ai-3fag.onrender.com/api/v1"
+      - key: VITE_ENABLE_ROLE_SIMULATOR
+        value: "true"
