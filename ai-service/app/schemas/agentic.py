@@ -43,6 +43,8 @@ class RagSimilarCase(BaseModel):
     category: str
     district: Optional[str] = None
     similarityScore: float
+    vectorScore384d: Optional[float] = None
+    embeddingDim: int = 384
     resolutionSummary: Optional[str] = None
     sourceType: str
 
@@ -134,3 +136,6 @@ class CitizenIntakeOrchestrationResponse(BaseModel):
     policyEvaluation: PolicyEvaluationOutput
     grievancePriorityScore: float
     grievancePriorityFactors: List[str]
+    ragEmbeddingDim: int = 384
+    ragIndexedCount: int = 0
+    intakeEngineMode: str = "DETERMINISTIC_MULTILINGUAL"

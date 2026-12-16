@@ -21,9 +21,15 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.Year;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
@@ -336,6 +342,74 @@ public class AgenticGovernanceService {
         String cleaned = PHONE_RE.matcher(input).replaceAll("[REDACTED_PHONE]");
         cleaned = EMAIL_RE.matcher(cleaned).replaceAll("[REDACTED_EMAIL]");
         return cleaned.length() > 240 ? cleaned.substring(0, 240) : cleaned;
+    }
+
+    public record DepartmentLeaderboardEntry(
+            String departmentName,
+            String category,
+            long totalRequests,
+            long resolvedOrForwarded,
+            long pendingReview,
+            double resolutionRatePct,
+            double onTimeSlaPct
+    ) {}
+
+    @Transactional(readOnly = true)
+    public List<DepartmentLeaderboardEntry> getDepartmentLeaderboard(ProjectSecurityService.UserGeographicScope scope) {
+        if (!scope.isAuthorized()) {
+            throw new AccessDeniedException("Caller lacks geographic authorization.");
+        }
+        String state = scope.isNationwide() ? null : scope.state();
+        String district = scope.district();
+        List<CitizenDevelopmentRequest> rows = requestRepository
+                .findForJurisdiction(state, district, null, PageRequest.of(0, 500))
+                .getContent();
+
+        Set<String> resolvedStatuses = Set.of(
+                "FORWARDED_FOR_CONSIDERATION",
+                "ACCEPTED_FOR_FURTHER_CONSIDERATION",
+                "FIELD_VERIFICATION_COMPLETED",
+                "CLOSED"
+        );
+        Map<String, List<CitizenDevelopmentRequest>> byCategory = new LinkedHashMap<>();
+        for (CitizenDevelopmentRequest r : rows) {
+            String cat = r.getCategory() != null ? r.getCategory().toUpperCase() : "OTHER";
+            byCategory.computeIfAbsent(cat, k -> new ArrayList<>()).add(r);
+        }
+
+        OffsetDateTime now = OffsetDateTime.now();
+        List<DepartmentLeaderboardEntry> board = new ArrayList<>();
+        for (Map.Entry<String, List<CitizenDevelopmentRequest>> entry : byCategory.entrySet()) {
+            String cat = entry.getKey();
+            List<CitizenDevelopmentRequest> list = entry.getValue();
+            long total = list.size();
+            long resolved = list.stream().filter(r -> resolvedStatuses.contains(r.getStatus())).count();
+            long pending = total - resolved;
+            long onTime = list.stream().filter(r -> {
+                if (resolvedStatuses.contains(r.getStatus())) return true;
+                OffsetDateTime created = r.getCreatedAt() != null ? r.getCreatedAt() : now;
+                return Duration.between(created, now).toHours() <= 168;
+            }).count();
+            double resPct = total == 0 ? 0.0 : Math.round((resolved * 1000.0) / total) / 10.0;
+            double slaPct = total == 0 ? 0.0 : Math.round((onTime * 1000.0) / total) / 10.0;
+            board.add(new DepartmentLeaderboardEntry(mapDepartmentName(cat), cat, total, resolved, pending, resPct, slaPct));
+        }
+
+        board.sort(Comparator.comparingDouble(DepartmentLeaderboardEntry::resolutionRatePct).reversed()
+                .thenComparingLong(DepartmentLeaderboardEntry::totalRequests).reversed());
+        return board;
+    }
+
+    private static String mapDepartmentName(String category) {
+        return switch (category) {
+            case "DRINKING_WATER" -> "Rural Water Supply / Jal Nigam";
+            case "ROADS" -> "Public Works Dept (PWD)";
+            case "EDUCATION" -> "District Basic Education";
+            case "HEALTH" -> "District CMO / Health";
+            case "ENERGY" -> "State Renewable Energy / UPNEDA";
+            case "COMMUNITY_BUILDINGS" -> "Panchayati Raj / Rural Dev";
+            default -> "District Planning Office";
+        };
     }
 
     private static String randomCode(int len) {

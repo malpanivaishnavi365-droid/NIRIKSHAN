@@ -157,6 +157,26 @@ class TestAgenticLayer(unittest.TestCase):
         self.assertGreater(score, 60.0)
         self.assertGreaterEqual(len(factors), 4)
 
+    def test_10_384d_vector_embeddings_and_cross_lingual_rag(self):
+        from app.agents.rag_duplicate import VECTOR_INDEX, cosine_similarity_384d, embed_text_384d
+
+        v_mr = embed_text_384d("गावात पिण्याचे पाणी नाही")
+        v_en = embed_text_384d("Drinking water shortage in village")
+        self.assertEqual(len(v_mr), 384)
+        self.assertGreater(cosine_similarity_384d(v_mr, v_en), 0.15)
+
+        cases, _ = run_rag_and_duplicate_agents(
+            "गावात पिण्याचे पाणी आणि हैंडपंप गरज आहे",
+            "DRINKING_WATER",
+            "Varanasi",
+            None,
+            [{"referenceId": "JA-2026-VEC1", "title": "Drinking water handpump needed", "description": "Water pipeline", "category": "DRINKING_WATER", "district": "Varanasi"}],
+        )
+        self.assertEqual(len(cases), 1)
+        self.assertEqual(cases[0].embeddingDim, 384)
+        self.assertIsNotNone(cases[0].vectorScore384d)
+        self.assertGreaterEqual(VECTOR_INDEX.stats()["indexedCases"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

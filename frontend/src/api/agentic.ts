@@ -211,6 +211,21 @@ export const fetchReviewerDisputes = async (): Promise<CitizenDisputeItem[]> => 
   return res.data;
 };
 
+export interface DepartmentLeaderboardEntry {
+  departmentName: string;
+  category: string;
+  totalRequests: number;
+  resolvedOrForwarded: number;
+  pendingReview: number;
+  resolutionRatePct: number;
+  onTimeSlaPct: number;
+}
+
+export const fetchDepartmentLeaderboard = async (): Promise<DepartmentLeaderboardEntry[]> => {
+  const res = await apiClient.get<DepartmentLeaderboardEntry[]>('/reviewer/agentic/department-leaderboard');
+  return res.data;
+};
+
 export const evaluateReviewerSla = async (payload: {
   targetEntityType: string;
   targetEntityId: string;

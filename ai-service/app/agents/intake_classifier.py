@@ -1,4 +1,7 @@
+import json
+import os
 import re
+import urllib.request
 from typing import Dict, List, Optional, Tuple
 from app.schemas.agentic import ClassificationOutput, ExtractedCitizenDraft
 
@@ -51,14 +54,56 @@ def detect_language(text: str, preferred: Optional[str] = None) -> str:
     return "en"
 
 
+_ROMAN_SYNONYMS = {
+    "paani": "water", "pani": "water", "rasta": "road", "sadak": "road",
+    "shala": "school", "davakhana": "hospital", "aspatal": "hospital",
+    "bijli": "electricity", "adhura": "incomplete", "band": "locked",
+}
+
+
+def clean_multilingual_text(text: str) -> str:
+    cleaned = re.sub(r"\s+", " ", (text or "").strip())
+    return cleaned
+
+
+def _try_gemini_cleanup(text: str) -> Tuple[str, str]:
+    """Optional Gemini REST cleanup when GEMINI_API_KEY is configured; deterministic fallback otherwise."""
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return clean_multilingual_text(text), "DETERMINISTIC_MULTILINGUAL"
+    try:
+        model = os.getenv("GEMINI_MODEL", "gemini-2.0-flash-lite")
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        payload = json.dumps({
+            "contents": [{"parts": [{"text": f"Clean and normalize this citizen infrastructure message without changing facts or adding details: {text}"}]}]
+        }).encode("utf-8")
+        req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=4) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            cand = data.get("candidates", [{}])[0].get("content", {}).get("parts", [{}])[0].get("text", "").strip()
+            if cand:
+                return clean_multilingual_text(cand), "GEMINI_ENHANCED"
+    except Exception:
+        pass
+    return clean_multilingual_text(text), "DETERMINISTIC_MULTILINGUAL"
+
+
+def get_intake_engine_mode() -> str:
+    return "GEMINI_ENHANCED" if os.getenv("GEMINI_API_KEY", "").strip() else "DETERMINISTIC_MULTILINGUAL"
+
+
 def run_intake_and_classification(
     text: str,
     preferred_language: Optional[str] = None,
     district: Optional[str] = None,
     related_project_code: Optional[str] = None,
 ) -> Tuple[ExtractedCitizenDraft, ClassificationOutput]:
-    lang = detect_language(text, preferred_language)
-    lower = text.lower()
+    cleaned_text, _ = _try_gemini_cleanup(text)
+    lang = detect_language(cleaned_text, preferred_language)
+    lower = cleaned_text.lower()
+    for rom, eng in _ROMAN_SYNONYMS.items():
+        if rom in lower and eng not in lower:
+            lower = f"{lower} {eng}"
 
     code_match = _WORK_CODE_RE.search(text)
     extracted_code = related_project_code or (code_match.group(0).upper() if code_match else None)

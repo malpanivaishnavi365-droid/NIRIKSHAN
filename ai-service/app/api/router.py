@@ -1,13 +1,13 @@
 import uuid
 from fastapi import APIRouter, HTTPException, Query, status
-from app.agents.intake_classifier import run_intake_and_classification
+from app.agents.intake_classifier import get_intake_engine_mode, run_intake_and_classification
 from app.agents.policy_sla_verification import (
     compute_grievance_priority,
     evaluate_policy_gate,
     run_sla_prediction,
     run_verification_assistant,
 )
-from app.agents.rag_duplicate import run_rag_and_duplicate_agents
+from app.agents.rag_duplicate import VECTOR_INDEX, run_rag_and_duplicate_agents
 from app.engines.orchestrator import run_assessment
 from app.observability.tracer import SpanTimer, get_sanitized_traces, record_agent_span
 from app.schemas.agentic import (
@@ -107,6 +107,7 @@ async def citizen_intake_orchestration(request: CitizenIntakeRequest):
         draft.urgency, draft.estimatedPeopleAffected, policy.sensitiveCase, len(dup_result.relatedReferences)
     )
 
+    stats = VECTOR_INDEX.stats()
     return CitizenIntakeOrchestrationResponse(
         traceId=trace_id,
         draft=draft,
@@ -116,6 +117,9 @@ async def citizen_intake_orchestration(request: CitizenIntakeRequest):
         policyEvaluation=policy,
         grievancePriorityScore=grievance_score,
         grievancePriorityFactors=factors,
+        ragEmbeddingDim=stats["embeddingDim"],
+        ragIndexedCount=stats["indexedCases"],
+        intakeEngineMode=get_intake_engine_mode(),
     )
 
 
@@ -168,3 +172,11 @@ async def sla_predict(request: SlaPredictionRequest):
 async def list_sanitized_traces(limit: int = Query(50, ge=1, le=200)):
     """Returns strictly sanitized read-only agent execution traces (no PII or tokens)."""
     return {"traces": get_sanitized_traces(limit)}
+
+
+@api_router.get("/ai/agents/rag-stats", status_code=status.HTTP_200_OK, tags=["Agentic AI"])
+async def get_rag_stats():
+    """Returns 384d vector index statistics and active intake engine mode."""
+    stats = VECTOR_INDEX.stats()
+    stats["intakeEngineMode"] = get_intake_engine_mode()
+    return stats

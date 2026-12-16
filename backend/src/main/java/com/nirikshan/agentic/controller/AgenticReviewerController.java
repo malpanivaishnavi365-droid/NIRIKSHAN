@@ -53,4 +53,11 @@ public class AgenticReviewerController {
         ProjectSecurityService.UserGeographicScope scope = projectSecurityService.resolveCallerScope(authentication);
         return ResponseEntity.ok(service.evaluateAndPersistSla(scope, input));
     }
+
+    @GetMapping("/department-leaderboard")
+    public ResponseEntity<List<AgenticGovernanceService.DepartmentLeaderboardEntry>> departmentLeaderboard(
+            Authentication authentication) {
+        ProjectSecurityService.UserGeographicScope scope = projectSecurityService.resolveCallerScope(authentication);
+        return ResponseEntity.ok(service.getDepartmentLeaderboard(scope));
+    }
 }

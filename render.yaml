@@ -1,0 +1,78 @@
+databases:
+  - name: nirikshan-db
+    databaseName: nirikshan_db
+    user: nirikshan_admin
+    plan: free
+
+services:
+  - type: web
+    name: nirikshan-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./docker/Dockerfile.ai-service
+    dockerContext: ./ai-service
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: HOST
+        value: "0.0.0.0"
+      - key: LOG_LEVEL
+        value: "info"
+
+  - type: web
+    name: nirikshan-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./docker/Dockerfile.backend
+    dockerContext: ./backend
+    healthCheckPath: /api/v1/health
+    dockerCommand: >
+      sh -c 'exec java -Dspring.datasource.url=jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME} -jar app.jar'
+    envVars:
+      - key: SERVER_PORT
+        value: "8080"
+      - key: DB_HOST
+        fromDatabase:
+          name: nirikshan-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: nirikshan-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: nirikshan-db
+          property: database
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: nirikshan-db
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: nirikshan-db
+          property: password
+      - key: AI_SERVICE_BASE_URL
+        fromService:
+          type: web
+          name: nirikshan-ai
+          property: hostport
+      - key: SPRING_PROFILES_ACTIVE
+        value: "local-demo"
+      - key: NIRIKSHAN_SECURITY_MOCK_JWT_ENABLED
+        value: "true"
+
+  - type: web
+    name: nirikshan-frontend
+    runtime: static
+    buildCommand: cd frontend && npm ci && npm run build
+    staticPublishPath: ./frontend/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: "https://nirikshan-backend.onrender.com/api/v1"
+      - key: VITE_AI_BASE_URL
+        value: "https://nirikshan-ai.onrender.com/api/v1"
